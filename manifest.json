@@ -1,0 +1,28 @@
+{
+  "name": "獣医療 統合臨床画像＆診断Wikiポータル",
+  "short_name": "獣医臨床Wiki",
+  "description": "全10大診療科・45項目完全網羅 ＆ 2024-2026年最新知見検証済 獣医臨床ナレッジポータル",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0284c7",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

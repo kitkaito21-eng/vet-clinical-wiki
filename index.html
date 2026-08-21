@@ -1,0 +1,3807 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>獣医療 統合臨床画像＆診断Wikiポータル ＆ 症例AI診断支援システム</title>
+<!-- PWA Metadata -->
+<link href="manifest.json" rel="manifest"/>
+<meta content="#0284c7" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="獣医AI臨床Wiki" name="apple-mobile-web-app-title"/>
+<link href="icons/icon-192.png" rel="apple-touch-icon"/>
+<link href="icons/icon.svg" rel="icon" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=Noto+Sans+JP:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --primary-light: #e0f2fe;
+            --accent: #059669;
+            --accent-light: #d1fae5;
+            --danger: #dc2626;
+            --danger-light: #fee2e2;
+            --warning: #d97706;
+            --warning-light: #fef3c7;
+            --purple: #7c3aed;
+            --purple-light: #ede9fe;
+            --bg: #f8fafc;
+            --sidebar-bg: #ffffff;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            height: 100%;
+            width: 100%;
+            font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.65;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation Bar */
+        .top-navbar {
+            height: 56px;
+            width: 100%;
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            flex-shrink: 0;
+            z-index: 50;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .menu-toggle-btn {
+            display: none;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+        .top-nav-brand {
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.01em;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+        .top-nav-tabs {
+            display: flex;
+            gap: 6px;
+            height: 100%;
+            overflow-x: auto;
+        }
+        .top-tab-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            padding: 0 16px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+            font-family: inherit;
+        }
+        .top-tab-btn:hover {
+            color: #f8fafc;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        .top-tab-btn.active {
+            color: #38bdf8;
+            border-bottom-color: #38bdf8;
+            background-color: rgba(56, 189, 248, 0.08);
+        }
+
+        /* Main Workspace */
+        #main-workspace {
+            flex: 1;
+            height: calc(100vh - 56px);
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .app-view {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+        .app-view.active {
+            display: flex;
+        }
+
+        /* Wiki View Layout */
+        #wiki-view.active {
+            display: flex;
+            flex-direction: row;
+        }
+        #sidebar {
+            width: 320px;
+            height: 100%;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            z-index: 30;
+            transition: transform 0.3s ease;
+        }
+        .sidebar-search-box {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            background-color: #fff;
+        }
+        .sidebar-search-box input {
+            width: 100%;
+            padding: 8px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            outline: none;
+            background-color: #f8fafc;
+            transition: all 0.2s;
+        }
+        .sidebar-search-box input:focus {
+            border-color: var(--primary);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+        .nav-tree {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 8px;
+        }
+        .nav-category { margin-bottom: 6px; }
+        .nav-category-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            padding: 8px 10px 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 6px;
+            user-select: none;
+        }
+        .nav-category-title:hover {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+        }
+        .nav-items { list-style: none; padding-left: 2px; }
+        .nav-items li a {
+            display: block;
+            padding: 6px 12px;
+            font-size: 0.825rem;
+            color: #334155;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .nav-items li a:hover {
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            font-weight: 500;
+        }
+        .nav-items li a.active {
+            background-color: var(--primary);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* Wiki Main Content Area */
+        #content {
+            flex: 1;
+            height: 100%;
+            overflow-y: auto;
+            padding: 36px 48px;
+            scroll-behavior: smooth;
+            background-color: var(--bg);
+        }
+        .content-container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        .wiki-header {
+            margin-bottom: 30px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border);
+        }
+        .wiki-header h2 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.02em;
+        }
+        .wiki-header .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* Article Card Styles */
+        .article-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 36px;
+            padding: 26px 30px;
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+        .article-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+        .article-card h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #0369a1;
+            border-bottom: 2px solid #e0f2fe;
+            padding-bottom: 10px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .article-card h3 {
+            font-size: 0.975rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-top: 20px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .article-card h3::before {
+            content: "";
+            display: inline-block;
+            width: 4px;
+            height: 15px;
+            background-color: var(--primary);
+            border-radius: 2px;
+        }
+        .article-card p, .article-card ul, .article-card ol {
+            font-size: 0.9rem;
+            color: #334155;
+            margin-bottom: 10px;
+            line-height: 1.7;
+        }
+        .article-card ul, .article-card ol { padding-left: 20px; }
+        .article-card li { margin-bottom: 4px; }
+
+        /* Multimodal Imaging Cards */
+        .imaging-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 12px;
+            margin: 14px 0 18px 0;
+        }
+        .imaging-card {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 0.825rem;
+        }
+        .imaging-card-header {
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .badge-modality {
+            font-size: 0.675rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        .mod-gross { background-color: #fef3c7; color: #b45309; }
+        .mod-xray { background-color: #e0e7ff; color: #4338ca; }
+        .mod-us { background-color: #d1fae5; color: #065f46; }
+        .mod-ct { background-color: #fee2e2; color: #b91c1c; }
+        .mod-mri { background-color: #ede9fe; color: #6d28d9; }
+        .mod-cyto { background-color: #fce7f3; color: #be185d; }
+
+        /* Revised Warning Box */
+        .revised-box {
+            background-color: #fffbeb;
+            border: 1px solid #fef3c7;
+            border-left: 4px solid #f59e0b;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin: 14px 0;
+            font-size: 0.85rem;
+            color: #92400e;
+            line-height: 1.65;
+        }
+        .revised-box strong { color: #b45309; }
+
+        .badge-new {
+            background-color: #e0e7ff;
+            color: #4f46e5;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            margin-right: 4px;
+        }
+        .badge-category {
+            background-color: #f1f5f9;
+            color: #475569;
+            font-size: 0.725rem;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            font-size: 0.85rem;
+            background-color: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background-color: #f8fafc; font-weight: 600; color: #334155; }
+        tr:hover td { background-color: #f8fafc; }
+        .source-list { list-style: none !important; padding-left: 0 !important; margin-top: 8px; }
+        .source-list li {
+            padding: 6px 10px;
+            background-color: #f8fafc;
+            border-radius: 6px;
+            margin-bottom: 4px;
+            font-size: 0.8rem;
+            border: 1px solid #f1f5f9;
+        }
+        a { color: var(--primary); text-decoration: none; font-weight: 500; }
+        a:hover { text-decoration: underline; }
+
+        /* Case Assistant & Calc Views */
+        #case-assistant-view, #calc-view {
+            display: none;
+            height: 100%;
+            width: 100%;
+            overflow-y: auto;
+            padding: 32px 48px;
+            background-color: var(--bg);
+        }
+        #case-assistant-view.active, #calc-view.active {
+            display: block;
+        }
+        .case-container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        .card-panel {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            padding: 24px 28px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 14px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .form-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #334155;
+        }
+        .form-control {
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+        textarea.form-control {
+            resize: vertical;
+            min-height: 90px;
+        }
+        .btn {
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
+            transform: translateY(-1px);
+        }
+        .btn-secondary {
+            background-color: #f1f5f9;
+            color: #334155;
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover {
+            background-color: #e2e8f0;
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+        .image-upload-area {
+            border: 2px dashed #93c5fd;
+            background-color: #f0f9ff;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 14px;
+        }
+        .image-upload-area:hover {
+            background-color: #e0f2fe;
+            border-color: #0284c7;
+        }
+        .preview-thumbs {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .thumb-wrapper {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #cbd5e1;
+        }
+        .thumb-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .thumb-remove {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            cursor: pointer;
+        }
+        .ai-result-panel {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #38bdf8;
+            padding: 26px 30px;
+            margin-top: 24px;
+            box-shadow: 0 10px 15px -3px rgba(2, 132, 199, 0.1);
+        }
+        .ai-result-panel h3 {
+            color: #0369a1;
+            font-size: 1.25rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ai-loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Calculator Grid */
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .calc-card {
+            background: white;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+        .calc-card h4 {
+            font-size: 0.95rem;
+            color: var(--primary-dark);
+            margin-bottom: 12px;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 6px;
+        }
+        .calc-result {
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: #f8fafc;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        /* Mobile Drawer & Overlay */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 56px;
+            left: 0;
+            width: 100%;
+            height: calc(100vh - 56px);
+            background: rgba(0,0,0,0.4);
+            z-index: 25;
+        }
+
+        @media (max-width: 860px) {
+            .menu-toggle-btn { display: inline-flex; }
+            #sidebar {
+                position: absolute;
+                top: 0;
+                left: 0;
+                height: 100%;
+                width: 280px;
+                transform: translateX(-100%);
+                box-shadow: 2px 0 8px rgba(0,0,0,0.15);
+            }
+            #sidebar.open {
+                transform: translateX(0);
+            }
+            .sidebar-overlay.open {
+                display: block;
+            }
+            #content, #case-assistant-view, #calc-view {
+                padding: 20px 16px;
+            }
+            .article-card {
+                padding: 18px 16px;
+            }
+            .wiki-header h2 { font-size: 1.35rem; }
+            .top-nav-brand { font-size: 0.9rem; }
+        }
+
+    </style>
+</head>
+<body>
+<!-- Top Navigation Bar -->
+<header class="top-navbar">
+<div class="nav-left">
+<button class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleMobileSidebar()">☰ 目次</button>
+<div class="top-nav-brand">
+<span>🩺</span> 獣医療 臨床Wiki ＆ 症例AI診断
+            </div>
+</div>
+<div class="top-nav-tabs">
+<button class="top-tab-btn active" id="tab-wiki" onclick="switchAppTab('wiki-view', this)">📚 臨床Wiki・アトラス</button>
+<button class="top-tab-btn" id="tab-case" onclick="switchAppTab('case-assistant-view', this)">🩺 症例AI診断・鑑別</button>
+<button class="top-tab-btn" id="tab-calc" onclick="switchAppTab('calc-view', this)">📊 救急計算機</button>
+<button class="top-tab-btn" id="tab-api" onclick="openApiModal()">⚙️ API設定</button>
+</div>
+</header>
+<!-- Main Workspace -->
+<div id="main-workspace">
+<!-- 📚 Tab 1: Wiki View -->
+<div class="app-view active" id="wiki-view">
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMobileSidebar()"></div>
+<nav id="sidebar">
+<div class="sidebar-search-box">
+<input id="searchInput" onkeyup="filterArticles()" placeholder="疾患名、画像所見、薬剤を検索..." type="text"/>
+</div>
+<div class="nav-tree">
+<div class="nav-category">
+<div class="nav-category-title" onclick="toggleCategory('cat-exotic')">
+<span>🐾 1. エキゾチックアニマル科</span><span>▾</span>
+</div>
+<ul class="nav-items" id="cat-exotic">
+<li><a href="#art-rgis">ウサギ消化管症候群</a></li>
+<li><a href="#art-ecuniculi">ウサギ・エンセファリトゾーン症</a></li>
+<li><a href="#art-rabbit-derm">ウサギの皮膚疾患</a></li>
+<li><a href="#art-ham-derm">ハムスターの皮膚疾患</a></li>
+<li><a href="#art-ham-cyst">ハムスターの多発性肝嚢胞</a></li>
+<li><a href="#art-ham-pyo">ハムスターの子宮内膜炎・子宮蓄膿症</a></li>
+<li><a href="#art-rabbit-effusion">ウサギの心筋症・胸水貯留</a></li>
+<li><a href="#art-exotic-anes">モルモット・ウサギの安全な麻酔管理</a></li>
+</ul>
+</div>
+<div class="nav-category">
+<div class="nav-category-title" onclick="toggleCategory('cat-anes')">
+<span>💉 2. 麻酔・ペインクリニック</span><span>▾</span>
+</div>
+<ul class="nav-items" id="cat-anes">
+<li><a href="#art-anes-monitor">麻酔・生体モニタリングの理解と解釈</a></li>
+<li><a href="#art-bp-hypo">血圧生理と術中低血圧の病態生理・循環管理</a></li>
+<li><a href="#art-anes-drugs">麻酔関連薬の薬理学的特性・動物種差と使い分け</a></li>
+<li><a href="#art-local-anes">局所麻酔薬の用量・投与部位・毒性管理</a></li>
+<li><a href="#art-regional-anes">区域麻酔（超音波ガイド下 QLB</a></li>
+</ul>
+</div>
+<div class="nav-category">
+<div class="nav-category-title" onclick="toggleCategory('cat-ecc')">
+<span>🚨 3. 救急・集中治療科 (ECC)</span><span>▾</span>
+</div>
+<ul class="nav-items" id="cat-ecc">
+<li><a href="#art-anaphylaxis">アナフィラキシーショック（胆嚢壁浮腫・エピネフリンCRI・予後因子）</a></li>
+<li><a href="#art-ventilation">人工呼吸管理</a></li>
+<li><a href="#art-recover-cpr">心肺蘇生法</a></li>
+<li><a href="#art-ards-pneumonia">急性呼吸窮迫症候群</a></li>
+<li><a href="#art-shock-management">低血圧・各種ショックの病態別輸液・昇圧戦略</a></li>
+<li><a href="#art-pneumothorax">気胸</a></li>
+</ul>
+</div>
+<div class="nav-category">
+<div class="nav-category-title" onclick="toggleCategory('cat-cardio')">
+<span>❤️ 4. 循環器科</span><span>▾</span>
+</div>
+<ul class="nav-items" id="cat-cardio">
+<li><a href="#art-arrhythmia">不整脈の病態分類・心電図判読と救急薬物管理</a></li>
+<li><a href="#art-mmvd">僧帽弁閉鎖不全症</a></li>
+<li><a href="#art-feline-hcm">猫の心筋症</a></li>
+<li><a href="#art-ph">肺高血圧症</a></li>
+<li><a href="#art-tamponade">心膜液貯留・心タンポナーデ ＆ 左房破裂</a></li>
+</ul>
+</div>
+<div class="nav-category">
+<div class="nav-category-title" onclick="toggleCategory('cat-gi')">
+<span>🔬 5. 消化器・腹部救急科</span><span>▾</span>
+</div>
+<ul class="nav-items" id="cat-gi">
+<li><a href="#art-gdv">胃拡張捻転症候群</a></li>
+<li><a href="#art-pancreatitis">急性膵炎</a></li>
+<li><a href="#art-gbm">胆嚢粘液嚢腫</a></li>
+<li><a href="#art-peritonitis">敗血症性腹膜炎・消化管穿孔</a></li>
+<li><a href="#art-toxicology">誤食中毒・催吐処置 ＆ 静脈内脂肪乳剤</a></li>
+</ul>
+</div>
+<div class="nav-category">
+<div class="nav-category-title" onclick="toggleCategory('cat-renal')">
+<span>💧 6. 腎泌尿器科・血液浄化</span><span>▾</span>
+</div>
+<ul class="nav-items" id="cat-renal">
+<li><a href="#art-aki-rrt">急性腎障害</a></li>
+<li><a href="#art-flutd-sub">猫の下部尿路閉塞・閉塞後利尿</a></li>
+</ul>
+</div>
+<div class="nav-category">
+<div class="nav-category-title" onclick="toggleCategory('cat-neuro')">
+<span>🧠 7. 神経科</span><span>▾</span>
+</div>
+<ul class="nav-items" id="cat-neuro">
+<li><a href="#art-epilepsy">てんかん発作重積状態</a></li>
+<li><a href="#art-ih-tcd">頭蓋内圧亢進症</a></li>
+</ul>
+</div>
+<div class="nav-category">
+<div class="nav-category-title" onclick="toggleCategory('cat-misc')">
+<span>🧬 8. 血液・内分泌・感染・外科</span><span>▾</span>
+</div>
+<ul class="nav-items" id="cat-misc">
+<li><a href="#art-polycythemia">多血症（赤血球増多症）に対する瀉血療法・循環管理</a></li>
+<li><a href="#art-imha-dic">免疫介在性溶血性貧血</a></li>
+<li><a href="#art-dka">糖尿病性ケトアシドーシス</a></li>
+<li><a href="#art-fip">猫伝染性腹膜炎</a></li>
+<li><a href="#art-surgery-fuse">膝蓋骨脱臼</a></li>
+</ul>
+</div>
+<div class="nav-category">
+<div class="nav-category-title" onclick="toggleCategory('cat-onco')">
+<span>🎗️ 9. 腫瘍科・化学療法プロトコル</span><span>▾</span>
+</div>
+<ul class="nav-items" id="cat-onco">
+<li><a href="#art-hemangiosarcoma">犬の脾臓血管肉腫に対するドキソルビシン（DOX）化学療法</a></li>
+<li><a href="#art-chlorambucil-lymphoma">猫の小細胞性消化器型リンパ腫に対するクロラムブシル（Leukeran）</a></li>
+<li><a href="#art-cytology-scoring">細胞診（FNA）悪性度判定スコアリング基準</a></li>
+</ul>
+</div>
+<div class="nav-category">
+<div class="nav-category-title" onclick="toggleCategory('cat-tools')">
+<span>📊 10. 臨床便利ツール・計算式・CRI早見表</span><span>▾</span>
+</div>
+<ul class="nav-items" id="cat-tools">
+<li><a href="#art-fluid-dehydration">脱水評価（血管内・間質・細胞内FWD）と輸液計算基準</a></li>
+<li><a href="#art-cri-dilution-table">院内緊急薬剤・CRI微量点滴希釈早見表</a></li>
+<li><a href="#art-bloodgas-compensation">血液ガス・酸塩基平衡異常の代償予測計算式＆パニック値</a></li>
+<li><a href="#art-chocolate-calc">チョコレート中毒の製品別メチルキサンチン毒性計算</a></li>
+</ul>
+</div>
+</div>
+</nav>
+<main id="content">
+<div class="content-container">
+<div class="wiki-header">
+<h2>臨床獣医療 統合ナレッジWiki ＆ 全項目診断画像アトラス</h2>
+<div class="meta">
+<span>収載規模：全10大診療科・全45主要疾患および臨床手技・計算ツール 完全網羅</span>
+<span>検証期間：2024年〜2026年最新ガイドライン・学術文献による改訂チェック済み</span>
+</div>
+</div>
+<section id="sec-cat-exotic">
+<article class="article-card" id="art-rgis">
+<h2>
+<span>ウサギ消化管症候群 / 消化管鬱滞 (RGIS: Rabbit Gastrointestinal Syndrome)</span>
+<span class="badge-category">1.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>胃および盲腸をはじめとする消化管の蠕動運動が著しく低下・停止し、食欲不振、排便停止（または小球糞・粘液便）、消化管内ガスの異常貯留（鼓腸）および脱水を惹起する症候群。不適切食（低繊維・高炭水化物）、ストレス、環境変化、不正咬合や関節炎等の原発性疼痛疾患に続発する。</p>
+<h3>2. 病態生理</h3>
+<p>後腸発酵動物であるウサギにおいて、消化管運動停止は盲腸内pHの上昇と発酵バランス破綻を招く。<br/><span class="badge-new">【最新知見】盲腸腸内細菌叢ディスバイオシス動態（PLoS ONE 2025）</span>: 16S rRNA解析により、鬱滞発症早期に発酵を司る有用共生菌門（Firmicutes門：Ruminococcaceae科、Lachnospiraceae科）が急減し、日和見病原性細菌群（Bacteroidetes門およびProteobacteria門）が異常増殖することが解明。毒素産生（エンテロトキセミア）や肝リピドーシスへと移行する。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">肉眼所見</span> 糞便・身体徴候</div>
+<p>糞便の小球化・数減少、数珠状便（被毛混じり）、粘液便。末期は完全無排便。腹部膨隆・緊満、歯ぎしり（疼痛姿勢）。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">X線検査</span> 腹部2方向 (ラテラル/VD)</div>
+<p><strong>胃内所見</strong>: 胃輪郭の拡張、被毛・食物塊を取り囲む三日月状/ハロー状ガス陰影。<br/><strong>盲腸所見</strong>: 盲腸内過剰ガス貯留（鼓腸）。<br/><strong>機械的閉塞鑑別</strong>: 十二指腸・空腸に液体・ガス貯留（閉塞部手前の著明拡張）。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波検査</span> 腹部POCUS</div>
+<p>胃・盲腸の蠕動運動完全停止（リアルタイム評価）。胃壁・盲腸壁の菲薄化または浮腫性肥厚。胃内高エコー食物残渣・音響陰影。腹水非貯留の確認。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-ct">CT検査</span> 腹部造影CT (閉塞疑い時)</div>
+<p>異物（毛球・カーペット繊維・種子等）による狭窄・閉塞部位の3次元同定。腸管壁虚血・遊離ガスの早期検出。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>輸液療法</strong>: 等張晶質液 60〜100 mL/kg/day（初期は 20〜30 mL/kg SC/IV CRI）。<br/>・<strong>確実な鎮痛</strong>: ブプレノルフィン（0.02〜0.05 mg/kg SC/IM q8-12h）＋ メロキシカム（0.5〜1.0 mg/kg PO/SC SID〜BID 脱水補正後）。<br/>・<strong>消化管運動促進薬</strong>: メトクロプラミド（0.5 mg/kg SC/PO TID）＋ シサプリド（0.5〜1.0 mg/kg PO BID〜TID）。<br/>・<strong>強制給餌</strong>: 高繊維流動食 10〜15 mL/kg/回（1日3〜4回）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>術前の長時間絶食の禁止（否定）</strong>: 犬猫のように半日〜一晩絶食させる旧慣行は厳禁。ウサギは嘔吐反射がなく、絶食により急激な低血糖、腸内発酵停止、致死性ケトアシドーシスを招くため、絶食は口腔内残渣除去のための「1〜2時間以内」に限定される。<br/>
+                    2. <strong>機械的完全閉塞時の運動促進薬投与の禁止（禁忌）</strong>: 消化管異物による完全閉塞（血糖値 &gt; 350〜400 mg/dL、十二指腸液体貯留）に対して運動促進薬（メトクロプラミド/シサプリド）を投与すると消化管穿孔・破裂を誘発するため絶対禁忌。
+                </div>
+<h3>6. 予後</h3>
+<p>早期の輸液・除痛・運動促進・強制給餌を開始できた機能性鬱滞の生存率は85〜90%以上。低体温（&lt; 37.0℃）、重度高血糖（&gt; 400 mg/dL）、エンテロトキセミア合併例では予後慎重。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1Bte-ljL_3fHrwnFxfqx3zeJxII0DsFAz/view?usp=drivesdk" target="_blank">09_エキゾチックアニマル科_詳細まとめ.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1N2FXMqVDHqZSOX8rMU0362piTWG_z6vR/view?usp=drivesdk" target="_blank">Google Drive 臨床・疾患別資料 一覧まとめ.pdf</a></li>
+<li>最新文献: <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0318810" target="_blank">Effect of Rabbit GI Stasis on Fecal Microbiota (PLoS ONE 2025)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-ecuniculi">
+<h2>
+<span>ウサギ・エンセファリトゾーン症 (E. cuniculi 感染症)</span>
+<span class="badge-category">1.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>偏性細胞内寄生性微胞子虫 <em>Encephalitozoon cuniculi</em> による人獣共通感染症。ウサギの抗体陽性率は50〜85%に達し、多くの個体で不顕性感染となるが、免疫低下を契機に発症し中枢神経系（前庭疾患・麻痺）、腎臓（慢性間質性腎炎）、眼（水晶体破砕性ぶどう膜炎）に肉芽腫性病変を形成する。</p>
+<h3>2. 病態生理</h3>
+<p>経口摂取等により侵入した胞子が極糸（Polar tube）からスポロプラズムを宿主細胞内に注入。無性生殖を繰り返し細胞を破裂させ周囲組織へ胞子を播種。中枢神経や腎実質に肉芽腫性血管炎・局所壊死を惹起する。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">肉眼所見</span> 眼球・前庭姿勢</div>
+<p>重度斜頸（Head tilt）、自発性眼振（水平・回転性）、ローリング発作。眼球所見：前房内白色肉芽腫結節、水晶体混濁（白内障）、虹彩充血。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">X線検査</span> 頭部・鼓室胞撮影</div>
+<p>鼓室胞の透過性評価（細菌性中耳炎/内耳炎の除外診断：E. cuniculi単独では鼓室胞骨壁肥厚や不透過性亢進は認めない）。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波検査</span> 眼球＆腎臓US</div>
+<p><strong>眼球</strong>: 水晶体前嚢破綻、水晶体エコー源性上昇、硝子体混濁。<br/><strong>腎臓</strong>: 慢性間質性腎炎に伴う皮質エコー源性上昇、腎不整・表面凹凸（陥凹瘢痕）。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-mri">MRI・CT</span> 頭部MRI (T2W/FLAIR/造影)</div>
+<p><strong>MRI</strong>: 小脳・脳幹・延髄におけるT2W/FLAIR高信号（非対称性肉芽腫性髄膜脳炎病変）、造影T1Wでの不均一増強効果。<br/><strong>CT</strong>: 側頭骨鼓室胞の無病変確認。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-cyto">顕微鏡・組織染色</span> 尿沈渣・眼房水</div>
+<p>抗酸菌染色（Modified Ziehl-Neelsen）またはGoodpastureカルボルフクシン染色にて、楕円形胞子（1.5×2.5 μm）が鮮紅色に染色。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>抗原虫薬</strong>: フェンベンダゾール 20 mg/kg PO SID 28日間連続投与。<br/>・<strong>抗炎症療法</strong>: メロキシカム 0.5〜1.0 mg/kg PO/SC SID（肉芽腫性炎症・神経浮腫の抑制）。<br/>・<strong>支持療法</strong>: メクリジン（12.5 mg/kg PO SID〜BID）、タオルパディングケージによる外傷・ローリング防止、点眼保護。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>抗体陽性＝発症という診断基準の否定</strong>: 抗体保有率は健常ウサギでも50〜85%に達するため、単回のIgG陽性のみでの確定診断は不適切。IgM/IgGペア測定またはPCR、臨床徴候との総合判断が必須。<br/>
+                    2. <strong>アルベンダゾール長期高用量投与の回避</strong>: アルベンダゾールは骨髄抑制・不可逆的汎血球減少リスクが高いため、現在は安全性の高いフェンベンダゾール（28日間）が標準第一選択。
+                </div>
+<h3>6. 予後</h3>
+<p>軽度斜頸や初期介入例では約60〜70%で臨床改善・生活自立が得られる。不可逆的な斜頸の後遺症が残存する場合がある。持続ローリングや重度腎不全例は予後慎重。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1Bte-ljL_3fHrwnFxfqx3zeJxII0DsFAz/view?usp=drivesdk" target="_blank">09_エキゾチックアニマル科_詳細まとめ.pdf</a></li>
+<li>最新文献: <a href="https://www.mdpi.com/2076-2615/16/2/346" target="_blank">Encephalitozoonosis in Pet Rabbits: Clinical Management Consensus (MDPI Animals 2026)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-rabbit-derm">
+<h2>
+<span>ウサギの皮膚疾患 (足底皮膚炎/ソアホック・梅毒・ダニ症)</span>
+<span class="badge-category">1.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>ウサギの皮膚は肉球を持たず足底も被毛に覆われており、角質層が薄く摩擦や湿潤に脆弱である。代表的疾患として足底皮膚炎（ソアホック）、湿性皮膚炎、外部寄生虫症（ズツキダニ、ツメダニ）、ウサギ梅毒（<em>Treponema paraluiscuniculi</em>）がある。</p>
+<h3>2. 病態生理</h3>
+<p>足底皮膚炎は硬い床面や金網ケージ、肥満、運動不足による踵骨部への圧迫虚血と摩擦が原因。潰瘍化から黄色ブドウ球菌等の二次感染、深部腱膜炎・骨髄炎へ進行する。ウサギ梅毒は交尾・粘膜接触により肛門・外陰部・鼻口部に丘疹・痂皮を形成。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">肉眼所見</span> 足底・顔面・外陰部</div>
+<p><strong>足底皮膚炎</strong>: 踵骨部脱毛、痂皮・紅斑（Grade 1-2）〜潰瘍・黄色滲出液・瘻管形成（Grade 3-4）〜屈腱露出・変形（Grade 5）。<br/><strong>ウサギ梅毒</strong>: 鼻口部・会陰部の無痛性鱗屑・紅斑性丘疹・厚い痂皮。<br/><strong>湿性皮膚炎</strong>: 顎下部（デュラップ）の被毛湿潤・緑褐色着色（緑膿菌）。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">X線検査</span> 後肢・足根中足骨X線</div>
+<p>踵骨結節および中足骨の骨融解、骨膜反応、骨皮質粗造化、軟部組織高度腫脹（骨髄炎・深部腱膜炎の確定）。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-cyto">顕微鏡検査</span> 皮膚掻爬・テープ圧迫</div>
+<p><em>Leporacarus gibbus</em>（ズツキダニ：毛幹に付着する槍状虫体）、<em>Cheyletiella parasitovorax</em>（ツメダニ：前肢に強大な鉤爪）。暗視野顕微鏡下スピロヘータ（<em>Treponema</em>）菌体確認。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>足底皮膚炎</strong>: 低反発マット・バスマット等による体重免荷、ハイドロコロイドドレッシング、メロキシカム（0.5〜1.0 mg/kg PO SID）。<br/>・<strong>外部寄生虫</strong>: セラメクチン 6〜18 mg/kg スポットオン（2〜4週間隔 2〜3回）。<br/>・<strong>ウサギ梅毒</strong>: ペニシリンGプロカイン 40,000〜60,000 IU/kg SC 7日毎 3回。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>ウサギに対する経口ペニシリン・アモキシシリン・セファレキシンの絶対禁止（禁忌）</strong>: グラム陽性共生腸内細菌が全滅し、致死性のクロストリジウム性腸毒素血症（Enterotoxemia）を必発させるため、ペニシリン系・セフェム系・マクロライド系の「経口投与」は絶対禁忌。ウサギ梅毒治療では注射用プロカインペニシリン皮下投与のみが許容される。<br/>
+                    2. <strong>ウサギに対するフィプロニル（フロントライン等）の絶対禁止（致死毒性）</strong>: ウサギにフィプロニルを滴下すると重度の神経毒性・痙攣・死亡を招くため絶対禁忌。セラメクチンを使用する。
+                </div>
+<h3>6. 予後</h3>
+<p>外部寄生虫や梅毒は適切な駆虫・注射抗菌薬で完治可能（良好）。足底皮膚炎は早期環境改善で維持できるが、骨髄炎進行例では断脚術を要する場合がある。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1N2FXMqVDHqZSOX8rMU0362piTWG_z6vR/view?usp=drivesdk" target="_blank">Google Drive 臨床・疾患別資料 一覧まとめ.pdf</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-ham-derm">
+<h2>
+<span>ハムスターの皮膚疾患 (ニキビダニ・皮膚糸状菌症・内分泌性脱毛)</span>
+<span class="badge-category">1.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>ゴールデンおよびドワーフハムスターに多発する皮膚疾患群。寄生虫性（<em>Demodex criceti</em>, <em>Demodex aurati</em>）、真菌性（<em>Trichophyton mentagrophytes</em>）、アレルギー性、加齢や副腎皮質機能亢進症に伴う内分泌性脱毛に分類される。</p>
+<h3>2. 病態生理</h3>
+<p>常在性のニキビダニが加齢や内臓腫瘍、低栄養等の免疫低下を契機に毛包内で異常増殖。内分泌性脱毛では副腎ホルモン不均衡により左右対称性の無痛性脱毛が体幹に進行する。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">肉眼所見</span> 皮膚・被毛外観</div>
+<p>背部〜体幹の菲薄化・左右対称性脱毛、フケ・鱗屑・痂皮。ニキビダニ症では掻痒による自傷痕。皮膚糸状菌症では境界明瞭な円形脱毛。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-cyto">顕微鏡検査</span> 皮膚掻爬・抜毛検査</div>
+<p>毛包圧迫深部掻爬による <em>Demodex aurati</em>（細長型）または <em>Demodex criceti</em>（短体型）の鏡検。抜毛検鏡での毛幹周囲のエクトスリックス型分節胞子、DTM培地赤変（真菌確認）。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>ニキビダニ症</strong>: イベルメクチン（0.2〜0.4 mg/kg SC/PO 7〜14日毎 3〜4回）または セラメクチン（6〜10 mg/kg スポットオン）。<br/>・<strong>皮膚糸状菌症</strong>: イトラコナゾール（5〜10 mg/kg PO SID 2〜4週間）。<br/>・<strong>床敷アレルギー</strong>: 針葉樹マットを全面撤去し、低粉塵ペーパーマットに変更。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>ハムスターに対する経口広域ペニシリン・リンコサミドの禁止（PLACE抗生剤の回避）</strong>: ペニシリン、リンコマイシン、アンピシリン、クリンダマイシン、エリスロマイシン等の経口投与は致死性腸炎を誘発するため回避。エンロフロキサシンやST合剤、クロラムフェニコールを選択する。
+                </div>
+<h3>6. 予後</h3>
+<p>外部寄生虫や真菌感染は基礎疾患がなければ予後良好。高齢個体のクッシング様内分泌脱毛や内臓腫瘍併発例では脱毛の完全回復は困難であり、QOL維持が主目標となる。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1N2FXMqVDHqZSOX8rMU0362piTWG_z6vR/view?usp=drivesdk" target="_blank">Google Drive 臨床・疾患別資料 一覧まとめ.pdf</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-ham-cyst">
+<h2>
+<span>ハムスターの多発性肝嚢胞 (Hepatic Cysts)</span>
+<span class="badge-category">1.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>中高齢（1.5歳以上）のゴールデンハムスターに多発する肝臓の嚢胞性変性疾患。単発または多発性の液体貯留嚢胞が肝実質内に形成され、巨大化に伴い腹囲膨満や消化管・胸郭の圧迫症状を引き起こす。</p>
+<h3>2. 病態生理</h3>
+<p>先天性胆管発生異常または加齢性胆管上皮拡張が原因。嚢胞液は透明〜淡黄色漿液性。腹腔の大部分を占拠することで胃・腸管の通過障害、横隔膜圧迫による拘束性呼吸障害を招く。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">肉眼所見</span> 腹部外観・触診</div>
+<p>著明な球状腹部膨満（カエル腹）。触診で波動感のある無痛性巨大腫瘤。剖検/手術時：肝実質を置換する薄壁透明〜淡黄色漿液性嚢胞群。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波検査</span> 腹部POCUS</div>
+<p>肝実質内に多発する境界明瞭・薄壁の無エコー（Anechoic）円形〜多房性病変。後方エコー増強。内部結節・血流シグナル欠如（充実性腫瘍の除外）。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">X線検査</span> 腹部X線</div>
+<p>前〜中腹部を占拠する均一な軟部組織陰影。胃・腸管の著明な背尾側変位、横隔膜の前方圧迫（胸腔狭小化）。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>超音波ガイド下嚢胞穿刺排液</strong>: 拘束性呼吸障害や消化管圧迫時、26〜27G針にて嚢胞液を吸引抜去し速やかに減圧。<br/>・<strong>外科的切除</strong>: 単発性病変であれば適応だが高齢多発例では内科的減圧が安全。<br/>・<strong>【麻酔管理】</strong>: 横隔膜圧迫下では吸入麻酔深度の急変が起きやすいため、アルファキソロン（5〜10 mg/kg SC）軽度鎮静下での穿刺が安全。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>無麻酔・強引な保定下での穿刺の禁止</strong>: 呼吸不全を伴うハムスターの過度な頸部保定は眼球突出や窒息死を招くため厳禁。酸素化しながらアルファキソロン低用量鎮静下で愛護的に実施する。
+                </div>
+<h3>6. 予後</h3>
+<p>良性病変のため穿刺減圧により長期維持できる症例も多いが、多発進行例では肝機能低下や圧迫死のリスクがあるため定期観察が必要。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1N2FXMqVDHqZSOX8rMU0362piTWG_z6vR/view?usp=drivesdk" target="_blank">Google Drive 臨床・疾患別資料 一覧まとめ.pdf</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-ham-pyo">
+<h2>
+<span>ハムスターの子宮内膜炎・子宮蓄膿症 (Pyometra / Endometritis)</span>
+<span class="badge-category">1.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>未避妊の雌ハムスター（1歳以上）に好発する子宮の急性・慢性化膿性炎症疾患。開放性では血膿性陰部排出物、閉鎖性では急速な下腹部膨満と敗血症を呈する。</p>
+<h3>2. 病態生理</h3>
+<p>性周期に伴うプロジェステロン刺激による子宮内膜嚢胞性過形成（CEH）に、大腸菌やブドウ球菌等の上行性細菌感染が加わり子宮腔内に多量の膿汁が貯留・充満する。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">肉眼所見</span> 外陰部・腹部</div>
+<p>外陰部からの悪臭を伴うクリーム色〜赤褐色血膿性分泌物。閉鎖性では下腹部の硬固なソーセージ様膨隆、沈鬱・可視粘膜蒼白。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波検査</span> 腹部US</div>
+<p>膀胱背側〜左右側腹部に拡張・蛇行した管状構造（子宮角）。内腔に混濁した低〜中等度エコー性液体貯留、子宮壁の肥厚・不整。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">X線検査</span> 腹部ラテラル/VD</div>
+<p>下腹部〜骨盤腔前方に拡張した管状軟部組織陰影。結腸・盲腸の背側への圧迫変位。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>外科的子宮卵巣摘出術（OHE）</strong>: 根本的治療。小切開・顕微手術手技による止血徹底。<br/>・<strong>内科的抗菌薬・消炎療法</strong>: エンロフロキサシン（10 mg/kg SC/PO BID）＋ メトロニダゾール（20 mg/kg PO BID）＋ メロキシカム。<br/>・<strong>【麻酔管理】</strong>: イソフルラン導入・維持、保温（38℃）、術前皮下補液（乳酸リンゲル 5〜10 mL）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>内科単独治療での根治期待の否定</strong>: 抗菌薬単独投与では一時的に排膿が止まっても次の発情周期で高率に再発し敗血症死するため、全身状態改善後の早期外科摘出（OHE）が標準。
+                </div>
+<h3>6. 予後</h3>
+<p>開放性で早期に外科摘出できた症例は良好。閉鎖性による敗血症・腹膜炎併発例では周術期死亡率が高くなる。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1N2FXMqVDHqZSOX8rMU0362piTWG_z6vR/view?usp=drivesdk" target="_blank">Google Drive 臨床・疾患別資料 一覧まとめ.pdf</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-rabbit-effusion">
+<h2>
+<span>ウサギの心筋症・胸水貯留 (Pleural Effusion in Rabbits)</span>
+<span class="badge-category">1.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>ウサギにおける拡張型・肥大型心筋症、胸腺腫、または感染症（パスツレラ等）に続発する胸膜腔内液体貯留。著明な拘束性呼吸困難を引き起こす救急疾患。</p>
+<h3>2. 病態生理</h3>
+<p>心原性ではうっ血性心不全による静水圧上昇、腫瘍性では前縦隔リンパ流・静脈還流阻害、感染性では胸膜毛細血管透過性亢進により胸水が貯留し肺葉を圧迫虚脱させる。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">肉眼所見</span> 呼吸姿勢</div>
+<p>開口呼吸、鼻翼呼吸、起座呼吸（頭部伸展・肘外転姿勢）、チアノーゼ、心音微弱・肺音消失。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波検査</span> TFAST胸部エコー</div>
+<p>胸膜腔内の無エコー〜混濁液体貯留、虚脱し浮遊する肺葉（三角形状のTissue sign）、心拡大・心筋収縮性低下、前縦隔マス（胸腺腫）の有無。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">X線検査</span> 胸部X線 (呼吸安定後)</div>
+<p>肺野全体の透過性低下、心陰影・横隔膜ラインの消失（シルエットサイン陽性）、葉間胸水陰影。※呼吸促迫時の無理な保定X線撮影は急死リスクがあるため厳禁。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>緊急酸素投与</strong>: 酸素ケージ（FiO2 40〜50%）にてまず安静化。<br/>・<strong>超音波ガイド下緊急胸腔穿刺</strong>: 23〜25G翼状針または留置針にて排液（背側立位・伏臥位）。<br/>・<strong>心不全治療</strong>: フロセミド（1〜2 mg/kg SC/IV）＋ ピモベンダン（0.25 mg/kg PO BID）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>呼吸不全ウサギに対する無理なX線撮影の禁止（否定）</strong>: 呼吸促迫状態のウサギを無理に横臥位・背臥位で保定してX線撮影を行うとショック死するため厳禁。まず酸素ケージ下でTFASTエコーを行い、胸腔穿刺減圧で呼吸が安定した後に撮影する。
+                </div>
+<h3>6. 予後</h3>
+<p>心不全や胸腺腫による胸水は再貯留傾向が強く予後慎重。初期減圧成功後の原因疾患コントロールが予後を左右する。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1N2FXMqVDHqZSOX8rMU0362piTWG_z6vR/view?usp=drivesdk" target="_blank">Google Drive 臨床・疾患別資料 一覧まとめ.pdf</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-exotic-anes">
+<h2>
+<span>モルモット・ウサギの安全な麻酔管理 (TIVA / アルファキソロン)</span>
+<span class="badge-category">1.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>小型草食獣（ウサギ・モルモット）は気道確保が困難であり、吸入麻酔導入時の息こらえ（Breath-holding）、喉頭痙攣、低体温症、麻酔後消化管麻痺等の偶発症リスクが極めて高い。</p>
+<h3>2. 病態生理</h3>
+<p>アルファキソロンを用いた全静脈麻酔（TIVA）またはバランス麻酔が標準化されつつある。<br/><span class="badge-new">【最新知見】アルファキソロンTIVA（JAALAS 2024 / 2025）</span>: 従来のケタミン・キシラジンに比べ循環抑制が有意に少なく覚醒が円滑。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">喉頭展開・気道確保</span> 内視鏡/V-gel</div>
+<p>ウサギ・モルモットの狭小な口腔。ウサギ専用声門上気道器具（V-gel-rabbit）の適切な適合（カプノグラフィ波形確認）または小児用喉頭鏡・硬性内視鏡ガイド下気管挿管。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波・モニタリング</span> 血流・EtCO2波形</div>
+<p>耳介動脈・足背動脈ドプラ血流音の連続監視。サイドストリームカプノメータによる正常矩形波（EtCO2 35〜45 mmHg）の確認。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>麻酔導入</strong>: アルファキソロン 2〜3 mg/kg IV または 5〜10 mg/kg SC/IM ＋ ミダゾラム 0.2〜0.5 mg/kg ＋ ブプレノルフィン 0.03 mg/kg。<br/>・<strong>維持</strong>: アルファキソロン 0.1〜0.2 mg/kg/min CRI または 低濃度イソフルラン（1.0〜1.5%）。<br/>・<strong>保温・覚醒</strong>: 温風加温装置（38℃目標）、覚醒直後からの自発採食・強制給餌の早期再開。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>高濃度イソフルラン単独マスク導入の回避（否定）</strong>: イソフルランの刺激臭による激しい息こらえ、徐脈、心停止リスクが高いため非推奨。アルファキソロン等の注射麻酔薬で鎮静・導入後に低濃度吸入維持または声門上気道器具（V-gel）接続を行う。
+                </div>
+<h3>6. 予後</h3>
+<p>アルファキソロンベースのバランス麻酔と適切な保温・気道管理により、周術期麻酔関連死亡率を大幅に低減可能。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1Bte-ljL_3fHrwnFxfqx3zeJxII0DsFAz/view?usp=drivesdk" target="_blank">09_エキゾチックアニマル科_詳細まとめ.pdf</a></li>
+<li>最新文献: <a href="https://pubmed.ncbi.nlm.nih.gov/38182132/" target="_blank">Anesthetic Drug Combinations in Guinea Pigs (JAALAS 2024)</a></li>
+</ul>
+</article>
+</section>
+<section id="sec-cat-anes">
+<article class="article-card" id="art-anes-monitor">
+<h2>
+<span>麻酔・生体モニタリングの理解と解釈 (ACVAA 2025ガイドライン)</span>
+<span class="badge-category">2.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>麻酔中の主要臓器（中枢神経、心血管、呼吸器系）の機能不全を早期発見し周術期死亡率を低減するためのモニタリング技術。2025年米国獣医麻酔鎮痛学会（ACVAA）ガイドラインにより鎮静レベル別の管理基準が刷新された。</p>
+<h3>2. 病態生理</h3>
+<p>麻酔薬による中枢性呼吸抑制（低換気・高炭酸ガス血症）、血管トーヌス低下（低血圧）、不整脈、低体温症（薬物代謝遅延）が生じるため、多角的パラメータの連続監視が必須。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">波形パターン</span> カプノグラフィー (EtCO2)</div>
+<p>正常矩形波（35〜45 mmHg）。EtCO2急減：心拍出量急減・心停止・肺塞栓・チューブ脱落。サメのヒレ様波形（Shark-fin）：気道閉塞・気管支攣縮。ベースライン上昇：CO2再呼吸。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">パルスオキシメトリ</span> SpO2波形＆灌流指標(PI)</div>
+<p>脈波波形の振幅・規則性。灌流指標低下＝末梢血管収縮・低拍出。SpO2 &lt; 95%で低酸素血症。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-ct">神経筋遮断</span> TOF (Train-of-Four)</div>
+<p>四連刺激比（TOF比 ≧ 0.9）による筋弛緩薬（ロクロニウム等）作用消失・安全な抜管タイミング評価。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>軽度鎮静</strong>: 脈拍触診、粘膜色/CRT、呼吸数・努力度、心音/呼吸音聴診。<br/>・<strong>中等度鎮静</strong>: 軽度項目 ＋ 酸素補給、体温、SpO2、非観血的血圧（NIBP）。<br/>・<strong>重度鎮静</strong>: 中等度項目 ＋ 観血的/非観血的血圧、心電図、EtCO2、（挿管器具準備）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>パルスオキシメータ単独での換気評価の否定</strong>: 高濃度酸素吸入下では重度低換気（高炭酸ガス血症）に陥っていてもSpO2は100%を維持するため、換気評価にはカプノグラフィー（EtCO2）が不可欠であり、SpO2のみで換気十分と判断する旧来の認識は明確に否定されている。<br/>
+                    2. <strong>筋弛緩薬使用時の自発呼吸任せの抜管の禁止</strong>: 筋弛緩薬（ロクロニウム等）使用後は、臨床所見だけでなくTOFモニターでTOF比 ≧ 0.9を確認するか、スガマデクス（2〜4 mg/kg IV）での確実な拮抗を行わずに抜管することは再呼吸不全リスクのため厳禁。
+                </div>
+<h3>6. 予後</h3>
+<p>適切な生体モニタリングと早期介入により、周術期偶発症および心肺停止リスクを90%以上低減可能。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1OAQYnmS52AbfE6SLDa_lbpbHqVF7i6VO/view?usp=drivesdk" target="_blank">11_最新論文・学会知見・ガイドラインまとめ.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1y0bCpw8atN6tBrsBfFnbyDBebHPrT61Y/view?usp=drivesdk" target="_blank">論文紹介 鎮静の定義とモニタリング項目.pdf</a></li>
+<li>最新ガイドライン: <a href="https://www.sciencedirect.com/science/article/pii/S1467298725000716?via%3Dihub" target="_blank">ACVAA Monitoring Guidelines (ScienceDirect 2025)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-bp-hypo">
+<h2>
+<span>血圧生理と術中低血圧の病態生理・循環管理</span>
+<span class="badge-category">2.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>平均動脈圧（MAP）の基準値は 70〜120 mmHg であり、麻酔中の低血圧は <strong>MAP &lt; 60〜65 mmHg</strong> または <strong>収縮期血圧（SAP） &lt; 80〜90 mmHg</strong> と定義される。自己調節能下限を下回り重要臓器（脳・腎・心筋）の虚血を招く。</p>
+<h3>2. 病態生理</h3>
+<p>血圧は心拍出量（CO）と全身血管抵抗（SVR）の積（ABP = CO × SVR）。低血圧は①前負荷低下（脱水・出血・過剰換気）、②心筋収縮力低下（吸入麻酔薬の直接抑制）、③血管拡張（プロポフォール、吸入薬、敗血症）によって生じる。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">動脈圧波形</span> 観血的動脈圧 (IBP)</div>
+<p>足背動脈等での動脈圧波形。急峻な立ち上がり、収縮期ピーク圧、重複切痕（Dicrotic notch）。波形面積低下＝1回拍出量低下、脈圧狭小＝前負荷/収縮力低下。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">心エコー・POCUS</span> 容量評価</div>
+<p>左室拡張末期内腔狭小化・心室壁接触像（Kissing sign：前負荷不足）、後大静脈径虚脱。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>1. <strong>麻酔深度適正化</strong>: 気化器濃度の減量。<br/>2. <strong>容量負荷</strong>: 等張晶質液 10〜15 mL/kg（犬）/ 5〜10 mL/kg（猫）を10〜15分で投与。<br/>3. <strong>昇圧・強心薬</strong>: ドブタミン（2〜10 μg/kg/min：収縮不全時）、ノルアドレナリン（0.05〜0.5 μg/kg/min：血管拡張時第一選択）、バソプレシン（0.5〜5 mU/kg/min：難治性）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>低血圧に対する盲目的な大量輸液の否定</strong>: 血管拡張性低血圧（麻酔薬・敗血症）や心原性低血圧に対して晶質液を無制限にボーラス投与することは、肺水腫やグリコカリックス崩壊、希釈性凝固障害を招くため否定。1〜2回の輸液チャレンジ（10 mL/kg）で反応がない場合は早期に昇圧薬（ノルアドレナリン等）へ移行する。<br/>
+                    2. <strong>ドパミン第一選択の否定</strong>: 血管拡張性低血圧においてドパミン単独投与は頻脈・不整脈リスクが高く昇圧効率が劣るため、現在はノルアドレナリンが第一選択昇圧薬として推奨される。
+                </div>
+<h3>6. 予後</h3>
+<p>早期の血圧正常化（MAP ≧ 65 mmHg維持）により術後急性腎障害（AKI）や覚醒遅延を効果的に防止できる。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/19MlTuyf80A2erod4kAOYLRAOoSXNsmKl/view?usp=drivesdk" target="_blank">低血圧の管理.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1cLWch_iO9FYCVpiI8HaH_HHRPTy7yHVS/view?usp=drivesdk" target="_blank">02_呼吸器・集中治療科_詳細まとめ.pdf</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-anes-drugs">
+<h2>
+<span>麻酔関連薬の薬理学的特性・動物種差と使い分け</span>
+<span class="badge-category">2.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>安全な麻酔管理を行うため、導入薬、吸入麻酔薬、鎮静薬、オピオイド、自律神経作動薬の薬理学的特徴を理解し、患者の病態に応じた最適な組み合わせを選択する。</p>
+<h3>2. 病態生理</h3>
+<p>各薬剤クラスの受容体親和性と心血管系への作用機序に基づき、循環動態破綻や呼吸停止を防ぐ麻酔計画を立案する。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<table>
+<tr><th>薬剤クラス</th><th>主要薬剤</th><th>薬理特徴・循環動態</th><th>主な適応・注意点</th></tr>
+<tr><td><strong>麻酔導入薬</strong></td><td>プロポフォール<br/>アルファキソロン<br/>エトミデート<br/>ケタミン</td><td>血管拡張・無呼吸<br/>循環安定・IM投与可<br/>心筋抑制最小<br/>交感神経刺激・NMDA遮断</td><td>健常動物、短時間処置<br/>猫・エキゾチック・重症例<br/>重度心疾患・弁膜症<br/>敗血症・喘息・鎮痛併用</td></tr>
+<tr><td><strong>吸入麻酔薬</strong></td><td>イソフルラン<br/>セボフルラン</td><td>MAC 1.3〜1.6%、血管拡張<br/>MAC 2.1〜2.4%、導入覚醒迅速</td><td>標準的維持麻酔<br/>短頭種、エキゾチック</td></tr>
+<tr><td><strong>α2作動薬</strong></td><td>メデトミジン<br/>デクスメデトミジン</td><td>末梢血管収縮、反射性徐脈、強力鎮静</td><td>若齢・興奮例、アチパメゾールで完全拮抗</td></tr>
+<tr><td><strong>オピオイド</strong></td><td>フェンタニル<br/>メサドン<br/>ブプレノルフィン<br/>ブトルファノール</td><td>純μ作動、短時間作用CRI<br/>純μ＋NMDA阻害<br/>部分作動、長時間持続<br/>κ作動/μ拮抗、鎮静制吐</td><td>術中高度鎮痛<br/>整形・開腹術<br/>術後持続鎮痛、猫<br/>軽度鎮静、内視鏡・検査</td></tr>
+</table>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>マルチモーダル麻酔の実践（オピオイド＋局所麻酔併用により吸入麻酔薬MACを30〜50%節約し循環抑制を回避）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見・麻酔認定医レベルの重要注意事項】</strong><br/>
+                    1. <strong>ボクサー犬に対するアセプロマジンの禁忌</strong>: ボクサー犬ではアセプロマジンに対する感受性が極めて高く、重度の血管拡張性低血圧・循環虚脱・失神を起こしやすいため原則禁忌。<br/>
+                    2. <strong>猫に対するベンゾジアゼピン系（ジアゼパム/ミダゾラム）単独投与の回避</strong>: 健常猫に単独投与すると脱抑制による「逆説的興奮・攻撃性」を示すことが多いため、オピオイドやケタミン等との併用が必須。<br/>
+                    3. <strong>反芻類（牛）に対するキシラジン用量（馬の1/10量）</strong>: 牛はα2受容体感受性が極めて高いため、馬の10分の1用量（0.05〜0.1 mg/kg）で投与する。<br/>
+                    4. <strong>笑気遮断時の拡散性低酸素症対策</strong>: 笑気使用中止直後は肺胞内への笑気の急速拡散により酸素が希釈されるため、100%酸素を最低5〜10分間吸入させる。
+                </div>
+<h3>6. 予後</h3>
+<p>病態に応じた導入薬・維持薬の個別選択により周術期死亡率が低減。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/19MlTuyf80A2erod4kAOYLRAOoSXNsmKl/view?usp=drivesdk" target="_blank">低血圧の管理.pdf</a></li>
+<li>Google Drive: <a href="https://docs.google.com/document/d/1S6yfAGfOVHkvRLpSAGAMMctNvUXGGYPOrM9kXPW1KPI/edit?usp=drivesdk&amp;ouid=108747986935197976799" target="_blank">2025/6/5 (麻酔認定医試験対策)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-local-anes">
+<h2>
+<span>局所麻酔薬の用量・投与部位・毒性管理 (LASTとILE療法)</span>
+<span class="badge-category">2.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>局所麻酔薬は電位依存性Na+チャネルを可逆的に遮断し、活動電位の伝導を阻止する。全身麻酔薬の使用量を減らし術後疼痛を抑制するが、過量投与や誤静注による局所麻酔薬中毒（LAST）に注意が必要。</p>
+<h3>2. 病態生理</h3>
+<p>血中濃度が急上昇すると中枢神経毒性（興奮・痙攣）および心毒性（伝導遅延・心室性不整脈・心停止）が惹起される。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<table>
+<tr><th>薬剤名</th><th>作用発現</th><th>持続時間</th><th>犬 最大安全用量</th><th>猫 最大安全用量</th><th>特徴・毒性</th></tr>
+<tr><td><strong>リドカイン (2%)</strong></td><td>2〜5分</td><td>1〜2時間</td><td>5.0〜6.0 mg/kg</td><td>2.0〜3.0 mg/kg</td><td>浸潤、静脈内抗不整脈、CRI可能</td></tr>
+<tr><td><strong>ブピバカイン (0.5%)</strong></td><td>15〜30分</td><td>4〜8時間</td><td>1.0〜2.0 mg/kg</td><td>1.0 mg/kg</td><td>長時間作用。<strong>静脈誤注入による致死的心毒性厳禁</strong></td></tr>
+<tr><td><strong>ロピバカイン (0.2〜0.75%)</strong></td><td>10〜15分</td><td>4〜6時間</td><td>1.5〜3.0 mg/kg</td><td>1.5 mg/kg</td><td>ブピバカイン同等の鎮痛で心毒性・中枢毒性が有意に低い</td></tr>
+</table>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・気道確保と100%酸素投与。<br/>・<span class="badge-new">【最新知見】20%静脈用脂肪乳剤（ILE）療法</span>: 初期ボーラス 1.5〜2.0 mL/kg IV 15分、以後 0.25〜0.5 mL/kg/min CRI（Lipid sink効果で毒素捕捉）。<br/>・痙攣に対してミダゾラム（0.2 mg/kg IV）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>ブピバカインの静脈内投与の絶対禁止（禁忌）</strong>: ブピバカインは心筋伝導系に対する親和性が非常に高く、誤静注により難治性心室性不整脈および心停止を必発させるため、静脈内投与（IV）は絶対禁忌。区域麻酔時は吸引テストの徹底と、より安全なロピバカインの選択が推奨される。
+                </div>
+<h3>6. 予後</h3>
+<p>速やかな脂肪乳剤投与と心肺蘇生によりLASTからの救命率は大幅に向上。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1XHpWNPyMTnZa5a-b69VK2hyJ-4Gr72jm/view?usp=drivesdk" target="_blank">10_外科・整形外科・外傷_詳細まとめ.pdf</a></li>
+<li>最新文献: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11461450/" target="_blank">Evaluation of ILE in Veterinary Toxicities (Frontiers 2024)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-regional-anes">
+<h2>
+<span>区域麻酔（超音波ガイド下 QLB / TAP / 硬膜外麻酔 / 傍脊椎ブロック）</span>
+<span class="badge-category">2.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>超音波ガイド下またはランドマーク法により神経幹や筋膜面隙に局所麻酔薬を注入し、広範囲の体性痛および内臓痛を遮断する手技。吸入麻酔薬MACを30〜50%節約しオピオイドフリー麻酔（OFA）を実現する。</p>
+<h3>2. 病態生理</h3>
+<p>腰仙部硬膜外麻酔（L7-S1）は後肢・会陰・下腹部に有効。腹横筋面ブロック（TAP）は腹壁体性痛を遮断。腰方形筋面ブロック（QLB）は傍脊椎腔へ浸潤し体性痛＋内臓痛を遮断。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波像</span> 腰方形筋面 (QLB) ブロック</div>
+<p>大腰筋と腰方形筋の間の高エコー筋膜面を描出。針先到達後、局所麻酔薬（ロピバカイン 0.2% 0.3〜0.5 mL/kg/側）注入によるレンズ状筋膜間隙開大（ハイドロダイセクション像）を確認。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波像</span> 腹横筋面 (TAP) ブロック</div>
+<p>外腹斜筋、内腹斜筋、腹横筋（3層筋層）を描出。内腹斜筋と腹横筋の筋膜面に薬液を注入し筋層分離エコー像を確認。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">解剖学的指標</span> 腰仙部硬膜外麻酔 (L7-S1)</div>
+<p>腸骨翼前縁線の直尾側正中。第7腰椎と仙骨間の陥凹部。黄靭帯貫通時の抵抗消失（LOR法 / ハンギングドロップ法）。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・硬膜外麻酔用量：ロピバカイン 0.2%（0.2〜0.3 mL/kg）＋ preservative-free モルヒネ（0.1 mg/kg）。<br/>・禁忌：穿刺部皮膚感染、重度凝固異常、骨盤骨折、重度低血圧。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>開腹手術に対するTAPブロック単独鎮痛の不十分性（改訂）</strong>: TAPブロックは腹壁の体性痛（皮膚・筋肉）のみを遮断し、内臓痛（腸管牽引・腸間膜痛）は遮断できない。開腹術の内臓痛を完全に遮断するには、交感神経幹・内臓神経浸潤を伴うQLB（腰方形筋ブロック）または硬膜外麻酔が推奨される。
+                </div>
+<h3>6. 予後</h3>
+<p>超音波ガイド下ブロックの導入により血管・神経損傷リスクが最小化され、優れた術後回復を提供。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1XHpWNPyMTnZa5a-b69VK2hyJ-4Gr72jm/view?usp=drivesdk" target="_blank">10_外科・整形外科・外傷_詳細まとめ.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1-bSJKy7EdqfeZI9U2V2F81HUnW__n61Z/view?usp=drivesdk" target="_blank">2026年獣医麻酔外科学会抄録.pdf</a></li>
+<li>最新文献: <a href="https://pubmed.ncbi.nlm.nih.gov/42435983/" target="_blank">Ultrasound-Guided Bilateral QLB in Dogs (VAA 2026)</a></li>
+</ul>
+</article>
+</section>
+<section id="sec-cat-ecc">
+<article class="article-card" id="art-anaphylaxis">
+<h2>
+<span>アナフィラキシーショック（胆嚢壁浮腫・エピネフリンCRI・予後因子）</span>
+<span class="badge-category">3.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>IgE介在性または非IgE介在性に肥満細胞・好塩基球からヒスタミン等のケミカルメディエーターが大量放出され、急性循環虚脱（血管拡張性ショック）、気道狭窄、消化器症状を呈する超緊急病態。</p>
+<h3>2. 病態生理</h3>
+<p>犬ではショック臓器が肝臓・消化管であるため、門脈圧亢進に伴う急性肝鬱血、ALT急上昇、胆嚢壁浮腫、血性下痢が特徴的に出現する。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波検査</span> 胆嚢壁浮腫・腹水</div>
+<p><strong>胆嚢壁浮腫（感度 84.5%）</strong>：二重壁サイン（Halo sign）。腹水貯留（65.5%：門脈圧亢進による出血性/変性漏出液）。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">身体・血液検査</span> 臨床指標</div>
+<p>若齢での急性嘔吐・虚脱、粘膜蒼白、ALT急上昇、重度高リン血症（&gt; 12 mg/dL）、低血糖（&lt; 80 mg/dL）、PT/APTT延長。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>第一選択薬</strong>: エピネフリン（0.01 mg/kg IMまたは希釈IV）＋ 乳酸リンゲル急速負荷（10 mL/kg 10〜15分）。反応鈍ければ5分毎反復、または <strong>エピネフリン 0.05 μg/kg/min CRI</strong>。<br/>・<strong>第二選択薬</strong>: ジフェンヒドラミン（犬 4 mg/kg, 猫 2 mg/kg IM）＋ デキサメタゾン（0.1 mg/kg IV）＋ ファモチジン（1 mg/kg IV）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>第一選択としての抗ヒスタミン薬・ステロイド単独投与の否定</strong>: 抗ヒスタミン薬やステロイドは発現に時間を要し、急性循環虚脱や気道閉塞を即時反転できない。アナフィラキシーショックの第一選択薬は唯一「エピネフリン」であり、迷わず筋注（IM）または静注（IV）することが標準。<br/>
+                    2. <strong>エピネフリン皮下投与（SC）の否定</strong>: 末梢血管収縮により皮下からの吸収が著しく遅延するため、皮下投与は否定。大腿四頭筋等への筋肉内投与（IM）または静脈内投与（IV/CRI）を行う。
+                </div>
+<h3>6. 予後</h3>
+<p>エピネフリン早期投与例の救命率は85%以上。低体温（&lt; 36.5℃）や治療抵抗性低血糖・高リン血症合併例は死亡率が上昇。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1I5U6GJmhm_6wHLuUMB1_D5RYNcd9mDYL/view?usp=drivesdk" target="_blank">アナフィラキシー.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1Ufnxu9baZCwoyxaZtgSkUibzdHpjPnoQ/view?usp=drivesdk" target="_blank">救急ブートキャンプ①トリアージ.PDF</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-ventilation">
+<h2>
+<span>人工呼吸管理 (Mechanical Ventilation) と肺保護換気 (LPV)・HFNC</span>
+<span class="badge-category">3.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>重度低酸素性呼吸不全（PaO2 &lt; 60 mmHg / P/F ≦ 300）、高炭酸ガス血症（PaCO2 &gt; 60 mmHg）、切迫呼吸停止に対し、陽圧換気でガス交換を代行・補助する。</p>
+<h3>2. 病態生理</h3>
+<p>人工呼吸誘発肺損傷（VILI）を防止するため、過度な容量・圧負荷を避ける肺保護戦略（LPV）が必須。<br/><span class="badge-new">【最新知見】LPVプロトコル（JAVMA 2025/2026）</span>: 低一回換気量（Vt 6〜8 mL/kg 理想体重）、プラトー圧 Pplat &lt; 25〜30 cmH2O、駆動圧 ΔP &lt; 14 cmH2O、至適PEEP（5〜10 cmH2O）、Permissive Hypercapnia（pH ≧ 7.20許容）。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">人工呼吸器グラフィック</span> スカラー＆ループ波形</div>
+<p>気道内圧波形（PIP、プラトー圧 Pplat）、流量波形（呼気フロー終末のゼロ復帰＝Auto-PEEPなしの確認）、PVループ（過膨張ビークサインの監視）。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波検査</span> Vet BLUE 肺エコー</div>
+<p>背側無気肺（Tissue sign）、陽圧換気による肺胞リクルートメント効果のリアルタイム確認（B-line・A-line回復）。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>VAP予防プロトコル</strong>: 4時間毎カフ圧管理（20〜25 cmH2O）、0.12%クロルヘキシジン口腔清拭、閉鎖式気管吸引、体位変換。<br/>・<span class="badge-new">【最新知見】高流量鼻カニューラ（HFNC）</span>: 抜管後や挿管回避例に 1.0〜2.0 L/kg/min で加温加湿酸素を供給。ROX指数 &gt; 4.88 で維持。<br/>・<strong>ウィーニング</strong>: PSVモード移行、自発呼吸テスト（SBT）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>高一回換気量（Vt 12〜15 mL/kg）の換気設定の禁止（否定）</strong>: 旧来の高容量換気は肺胞過膨張（Volutrauma/Barotrauma）を引き起こし死亡率を悪化させることが判明したため完全否定。現在は「Vt 6〜8 mL/kg（理想体重）」の肺保護換気（LPV）が絶対基準。<br/>
+                    2. <strong>正常PaCO2への過度な固執の否定</strong>: PaCO2を40 mmHgに正常化させようとして換気圧を上げることは肺損傷を悪化させるため否定。pH ≧ 7.20が保たれていれば高炭酸ガスを容認する「Permissive Hypercapnia」が標準。
+                </div>
+<h3>6. 予後</h3>
+<p>24時間以上の適切なLPV管理により、重症呼吸不全犬の退院生存率は50%以上に達する。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1cLWch_iO9FYCVpiI8HaH_HHRPTy7yHVS/view?usp=drivesdk" target="_blank">02_呼吸器・集中治療科_詳細まとめ.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/19jNYWTm8h7sD8FkMwiGKCP47g0CzsKMz/view?usp=drivesdk" target="_blank">人工呼吸看護のABC.pdf</a></li>
+<li>最新文献: <a href="https://avmajournals.avma.org/view/journals/javma/264/1/javma.25.02.0118.xml" target="_blank">HFNC Oxygen Therapy in Dogs with ARDS (JAVMA 2025)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-recover-cpr">
+<h2>
+<span>心肺蘇生法 (RECOVER 2024 CPR改訂基準)</span>
+<span class="badge-category">3.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>心肺停止（CPA）患者に対し、迅速な一次救命処置（BLS）と二次救命処置（ALS）を体系的に実施して自己心拍再開（ROSC）と神経学的機能回復を目指す。</p>
+<h3>2. 病態生理</h3>
+<p>有効な循環維持のため無中断胸骨圧迫が最優先。<br/><span class="badge-new">【最新知見】高用量エピネフリンの非推奨</span>: 0.1 mg/kgは脳虚血・心筋障害を悪化させ退院率を低下させるため、低用量（0.01 mg/kg IV 4分毎）のみを推奨。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">CPRモニタリング</span> EtCO2波形</div>
+<p>CPR中のEtCO2 &gt; 15〜20 mmHgで有効な胸骨圧迫、&gt; 30〜40 mmHgへの急上昇は自己心拍再開（ROSC）の指標。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">心電図 (ECG)</span> 停止調律判読</div>
+<p>心静止（Asystole）、無脈性電気活動（PEA）、心室細動（VF）、無脈性心室頻拍（pVT）の2分サイクル毎の迅速鑑別。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>BLS</strong>: 胸骨圧迫 100〜120回/分、胸郭1/3〜1/2の深さ、完全圧迫解除。2分サイクル無中断。換気 10回/分（過換気厳禁）。<br/>・<strong>ALS</strong>: 低用量エピネフリン（0.01 mg/kg IV/IO 4分毎）、バソプレシン（0.8 U/kg）。<br/>・<strong>除細動</strong>: 二相性 2〜4 J/kg（電気ショック直後に胸骨圧迫再開）。不応例はアミオダロン（5 mg/kg IV）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>高用量エピネフリン（0.1 mg/kg）投与の完全非推奨（否定）</strong>: RECOVER 2024ガイドラインにて、高用量エピネフリンは過剰な血管収縮による脳微小循環不全と心筋酸素消費量増大を招き生存退院率を有意に悪化させることが証明されたため完全否定。低用量（0.01 mg/kg）のみが推奨される。<br/>
+                    2. <strong>CPR中の過換気（&gt; 10回/分）の禁止</strong>: 頻回な過換気は胸腔内圧を上昇させて静脈還流と心拍出量を激減させるため厳禁。換気回数は「10回/分（6秒に1回）」を厳守する。
+                </div>
+<h3>6. 予後</h3>
+<p>RECOVERガイドライン遵守によりROSC獲得率および生存退院率が有意に向上。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1cLWch_iO9FYCVpiI8HaH_HHRPTy7yHVS/view?usp=drivesdk" target="_blank">02_呼吸器・集中治療科_詳細まとめ.pdf</a></li>
+<li>最新ガイドライン: <a href="https://pubmed.ncbi.nlm.nih.gov/38924655/" target="_blank">2024 RECOVER Guidelines (JVECC 2024)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-ards-pneumonia">
+<h2>
+<span>急性呼吸窮迫症候群 (ARDS) ＆ 誤嚥性・細菌性肺炎</span>
+<span class="badge-category">3.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>ARDSは重度炎症に伴う非心原性肺水腫・低酸素血症。誤嚥性・細菌性肺炎は胃内容物誤嚥や細菌感染による肺実質性炎症。</p>
+<h3>2. 病態生理</h3>
+<p>肺毛細血管内皮・肺胞上皮バリア破綻による高蛋白性透過性肺水腫、肺胞虚脱、換気血流不均等（シャント増加）。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">肺エコー</span> Vet BLUE</div>
+<p><strong>正常</strong>: A-line＋Lung sliding。<br/><strong>ARDS</strong>: 多発B-line（Rocket sign）。<br/><strong>肺炎</strong>: 浸潤影（Consolidation / Tissue sign：肝様変化）、Shred sign（細片化サイン）、気管支含気像（Air bronchogram）。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">X線検査</span> 胸部2方向</div>
+<p><strong>誤嚥性肺炎</strong>: 右中葉・前葉に好発する胞巣性・間質性浸潤影。<br/><strong>ARDS</strong>: 両側性びまん性非対称性浸潤影（心拡大なし）。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-ct">胸部CT</span> 高分解能CT</div>
+<p>両側重力依存性スリガラス陰影（GGO）、Consolidation、背側無気肺。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>抗菌薬</strong>: セフメタゾール（20〜40 mg/kg IV）＋ エンロフロキサシン（5〜10 mg/kg IV）。<br/>・<strong>支持療法</strong>: 酸素吸入、HFNC、マロピタント、ネブライザー。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>細菌性肺炎に対する3〜6週間の長期抗菌薬投与の否定（短縮推奨）</strong>: JAVMA 2024/2025の前向き研究により、X線上の陰影完全消失を待たずに「臨床症状（呼吸数・努力度・食欲）改善後48時間（実質7〜10日間程度）」で抗菌薬を終了しても再発率・治癒率は同等であることが実証。長期投与は耐性菌誘導のため否定される。
+                </div>
+<h3>6. 予後</h3>
+<p>誤嚥性肺炎の初期救命率は75〜85%。ARDS進展例は予後慎重。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1cLWch_iO9FYCVpiI8HaH_HHRPTy7yHVS/view?usp=drivesdk" target="_blank">02_呼吸器・集中治療科_詳細まとめ.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1LrOuh0XoO3Pp2gZTEdbdRCBf-OqKjaEd/view?usp=drivesdk" target="_blank">ハンドアウト 肺エコー編.pdf</a></li>
+<li>Drive画像: <a href="https://drive.google.com/file/d/10GrVUkob4dAMJqr1GFSJW9meJMldKcI2/view?usp=drivesdk" target="_blank">ARDS診断基準チャート.png</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-shock-management">
+<h2>
+<span>低血圧・各種ショックの病態別輸液・昇圧戦略</span>
+<span class="badge-category">3.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>組織灌流低下と酸素需給不均衡を特徴とする急性症候群。循環血液量減少性、心原性、閉塞性、血液分布異常性（敗血症性）ショックに分類される。</p>
+<h3>2. 病態生理</h3>
+<p>血管拡張、毛細血管漏出、心筋抑制により有効循環血漿量が枯渇し多臓器不全（MODS）へ進行する。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">身体所見</span> 循環動態指標</div>
+<p>粘膜色（充血＝初期敗血症、蒼白＝脱水/出血/末期ショック）、CRT延長（&gt; 2秒）、大腿動脈拍動微弱、低体温、乳酸値 &gt; 2.0 mmol/L。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">POCUSエコー</span> 心臓・後大静脈</div>
+<p>左室接触像（Kissing sign：容量不足）、後大静脈虚脱。心原性では左房拡大・収縮不全・肺水腫B-line。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>循環血液量減少性</strong>: 等張晶質液ショック輸液（犬 10〜30 mL/kg、猫 5〜10 mL/kg 15分負荷）。<br/>・<strong>敗血症性ショック</strong>: 早期ノルアドレナリン（0.05〜1.0 μg/kg/min CRI：目標MAP ≧ 65 mmHg）。<br/>・<strong>心原性ショック</strong>: ピモベンダン（0.15 mg/kg IV）、ドブタミン、過剰輸液回避。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>全ショック症例への画一的大量輸液（犬90mL/kg、猫60mL/kg）の完全禁止</strong>: 心原性ショックや敗血症性毛細血管漏出時の大量晶質液負荷は肺水腫・脳浮腫・腹腔コンパートメント症候群（ACS）を必発させるため完全否定。小分けボーラス（10〜15 mL/kg）で心エコー・乳酸値を再評価しながら行う。
+                </div>
+<h3>6. 予後</h3>
+<p>早期目標指向型治療（EGDT）により乳酸クリアランスを達成した症例の生存率は良好。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/19MlTuyf80A2erod4kAOYLRAOoSXNsmKl/view?usp=drivesdk" target="_blank">低血圧の管理.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1aCH0jJkN8_nAH5W6rTc_ihJBkV_1YdBc/view?usp=drivesdk" target="_blank">ハンドアウト⑤ FUJIFILM seminar 2026 POCUS.pdf</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-pneumothorax">
+<h2>
+<span>気胸 (Pneumothorax) ＆ 胸水貯留・胸腔ドレナージ手技</span>
+<span class="badge-category">3.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>胸膜腔内に空気（気胸）または液体（胸水）が貯留し、胸腔内陰圧が喪失して肺葉が虚脱する救急病態。</p>
+<h3>2. 病態生理</h3>
+<p>緊張性気胸では胸腔内圧が陽圧化し、後大静脈圧迫による閉塞性ショックと急激な低酸素血症を惹起する。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">肺エコー</span> Vet BLUE / TFAST</div>
+<p><strong>気胸の確定</strong>: Lung sliding消失、B-line消失、<strong>Lung Point（肺点：呼吸で滑走の有無が交代する境界部）</strong>の描出。<br/><strong>胸水</strong>: 無エコー〜混濁液体貯留、虚脱肺葉の浮遊。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">X線検査</span> 胸部ラテラル/VD</div>
+<p>心陰影の胸骨からの挙上、胸壁-肺縁間の無血管透亮帯、葉間胸水陰影。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>緊急胸腔穿刺</strong>: 第7〜9肋間から超音波ガイド下またはランドマーク法で脱気・排液。<br/>・<strong>胸腔ドレーン留置（Seldinger法）</strong>: 持続気胸・膿胸に対しガイドワイヤーを用いて胸腔チューブを安全に設置（排液量 &lt; 2 mL/kg/dayで抜去）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見・症例検討会からの実践的教訓】</strong><br/>
+                    1. <strong>重症膿胸猫に対する初手からの無理なドレーン設置の回避</strong>: 開口呼吸や虚脱を呈する最重症の膿胸猫では、全身麻酔や強度の鎮静下でいきなり太いドレーンチューブを留置しようとすると心肺停止を誘発する。まず無鎮静または最小限の鎮静下で「両側胸腔穿刺」を行い、呼吸・循環が安定した後にCT撮影やSeldinger法によるMILAドレーン留置へ進むことが推奨される。
+                </div>
+<h3>6. 予後</h3>
+<p>緊張性気胸の即時減圧成功率は高く救命可能。原発疾患（肺水胞破裂・外傷等）のコントロールが予後を規定。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1LrOuh0XoO3Pp2gZTEdbdRCBf-OqKjaEd/view?usp=drivesdk" target="_blank">ハンドアウト 肺エコー編.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1AIwCqnhNC3PYIElYfgY0-b95_0muO8X4/view?usp=drivesdk" target="_blank">JaVECCSカテーテル実習配布資料.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1W1qjI1RzLYhWRbxVpqNA_HzHzaWatrL-/view?usp=drivesdk" target="_blank">2026.6 症例検討会（膿胸）長尾　6_15.pdf</a></li>
+</ul>
+</article>
+</section>
+<section id="sec-cat-cardio">
+<article class="article-card" id="art-arrhythmia">
+<h2>
+<span>不整脈の病態分類・心電図判読と救急薬物管理</span>
+<span class="badge-category">4.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>刺激生成または伝導異常により生じる血行動態破綻・突然死リスクを迅速に評価・治療する。</p>
+<h3>2. 病態生理</h3>
+<p>心室頻拍（VT）は心室性異所性自動能亢進やリエントリーにより心拍出量低下を招く。心房細動（AF）は心房収縮喪失と頻脈性心筋症を惹起する。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">心電図 (ECG)</span> 心室頻拍 (VT)</div>
+<p>Wide QRS、房室解離、心拍数 &gt; 180 bpm（犬）/ &gt; 240 bpm（猫）、多形性VT、R-on-T現象。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">心電図 (ECG)</span> 心房細動 (AF)</div>
+<p>P波消失（f波出現）、不規則なRR間隔（Irregularly irregular）、心室レート高頻拍。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">心電図 (ECG)</span> 3度房室ブロック (3度AVB)</div>
+<p>P波とQRS波が完全解離、心室固有補充調律（20〜40 bpm）、洞停止。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>VT救急治療</strong>: 犬＝リドカイン 2 mg/kg IV slow bolus（最大 8 mg/kg）、奏効後 25〜100 μg/kg/min CRI。猫＝0.25〜0.5 mg/kg slow IV。<br/>・<span class="badge-new">【最新知見】メキシレチン＋ソタロール併用（JAVMA 2025）</span>: メキシレチン（4〜8 mg/kg PO TID）＋ ソタロール（1〜2.5 mg/kg PO BID）が致死的不整脈を85%以上抑制。<br/>・<strong>AFレート制御</strong>: ジルチアゼム（0.25 mg/kg slow IV、CRI 5〜15 μg/kg/min）または エスモロール（0.1〜0.5 mg/kg IV）。<br/>・<strong>徐脈・3度AVB</strong>: アトロピン（0.02〜0.04 mg/kg）、イソプロテレノール、恒久的ペースメーカー。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>猫に対するリドカイン大量急速静注の禁止（否定）</strong>: 猫は肝臓でのグルクロン酸抱合能が低くリドカイン心毒性・痙攣感受性が極めて高いため、犬用量（2 mg/kg）での急速静注は厳禁。猫のVTでは「0.25〜0.5 mg/kg」を極めて緩徐に投与するか、他剤（プロプラノロール/エスモロール等）を優先する。
+                </div>
+<h3>6. 予後</h3>
+<p>適切な抗不整脈治療またはペースメーキングにより突然死リスクを大幅に回避可能。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1K_hCOwlXTcdbxh7NjGBt3dduwuuwer6C/view?usp=drivesdk" target="_blank">01_循環器科_詳細まとめ.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/19lQgQjn-apiQwSC_rSAK8cQRF2MKE28M/view?usp=drivesdk" target="_blank">はじめての心電図 -モニター心電図から読み取る危険な不整脈.pdf</a></li>
+<li>最新文献: <a href="https://pubmed.ncbi.nlm.nih.gov/40523634/" target="_blank">Mexiletine and combination protocols for canine VT (JAVMA 2025)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-mmvd">
+<h2>
+<span>僧帽弁閉鎖不全症 (MMVD) ＆ 心原性肺水腫 (CHF)</span>
+<span class="badge-category">4.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>小型犬好発の後天性弁膜症。僧帽弁粘液腫様変性による逆流から左室容量過負荷、左房圧・肺静脈圧上昇を経て肺水腫を惹起する。</p>
+<h3>2. 病態生理</h3>
+<p>ACVIMステージ進行に伴い左房拡大・左室遠心性肥大が進行し、毛細血管静水圧が膠質浸透圧を超えて肺胞腔内へ液体が漏出する。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">胸部X線</span> 心拡大・肺水腫指標</div>
+<p><strong>VHS</strong> &gt; 10.5v、<strong>VLAS</strong> &gt; 3.0v。肺門周囲〜後背側肺野の間質〜胞巣性浸潤影、気管挙上、肺静脈拡張。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">心エコー・ドプラ</span> Bモード/カラードプラ</div>
+<p><strong>LA/Ao比</strong> &gt; 1.6、<strong>LVIDDN</strong> &gt; 1.7。僧帽弁前尖肥厚・逸脱、腱索断裂、収縮期左房内モザイク逆流。肺エコー多発B-line（Rocket sign）。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>Stage B2治療</strong>: <span class="badge-new">【最新知見】ピモベンダン早期投与（JVC 2026）</span>: 0.25〜0.4 mg/kg PO BID により無徴候期間が有意に延長。<br/>・<strong>急性肺水腫救急対応</strong>: 酸素吸入、フロセミド（1〜2 mg/kg IV/IM、または 1 mg/kg/hr CRI）、ピモベンダン（0.15 mg/kg IV）、ブトルファノール鎮静。<br/>・<span class="badge-new">【最新知見】Stage C 4剤併用療法（JAVMA 2025）</span>: ピモベンダン＋フロセミド＋ACEi＋スピロノラクトン（2 mg/kg PO SID）併用が再入院率を有意に抑制。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>Stage B1（心拡大なし）でのピモベンダン・ACE阻害薬投与の否定</strong>: 心拡大のないStage B1での早期投薬は進行遅延や生存期間延長の有意差が認められず、費用対効果および副作用リスクの観点から非推奨。<br/>
+                    2. <strong>急性肺水腫時のピモベンダン注射用（IV）の躊躇の否定</strong>: 従来は内服薬のみであったが、急性心不全の救急現場では注射用ピモベンダン（0.15 mg/kg IV）の即時投与が呼吸・循環改善を早めるため標準的。
+                </div>
+<h3>6. 予後</h3>
+<p>Stage B2からの早期介入およびStage Cでの4剤併用により生存期間が大幅に延長。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1K_hCOwlXTcdbxh7NjGBt3dduwuuwer6C/view?usp=drivesdk" target="_blank">01_循環器科_詳細まとめ.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1Gu--wxklf1P2-rG97bI65mtDTchHXSHC/view?usp=drivesdk" target="_blank">ACVIMステートメントに基づくMMVD治療.pdf</a></li>
+<li>最新文献: <a href="https://pubmed.ncbi.nlm.nih.gov/42247930/" target="_blank">Survival of dogs with MMVD administered preclinical pimobendan (JVC 2026)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-feline-hcm">
+<h2>
+<span>猫の心筋症 (HCM/RCM/DCM) ＆ 動脈血栓塞栓症 (ATE)</span>
+<span class="badge-category">4.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>猫の心筋症は肥大型（HCM: 左室壁 ≧ 6.0 mm）、拘束型（RCM）、拡張型（DCM）に分類。心不全および動脈血栓塞栓症（ATE）を発症する。</p>
+<h3>2. 病態生理</h3>
+<p>左室拡張不全から左房拡大（LA/Ao ≧ 1.5）、血流鬱滞（SEC/もやもやエコー）が生じ、大動脈分岐部に血栓が閉塞して後肢虚血壊死を招く。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">心エコー・血管US</span> HCM＆血栓描出</div>
+<p>拡張末期心室中隔/後壁厚 ≧ 6.0 mm（実測例: IVSd 8.0 mm）。左房拡大（LA/Ao ≧ 1.5）、左心耳内SEC（もやもやエコー）、流速 &lt; 0.2 m/s。腹部大動脈三叉路（Saddle部）の管腔内高エコー血栓。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">胸部X線</span> バレンタインハート</div>
+<p>DV/VD像でのバレンタイン型心陰影、胸水貯留、斑状肺水腫。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">肉眼所見</span> ATE患肢</div>
+<p>患側後肢肉球の著明な蒼白/チアノーゼ、患肢冷感、大腿動脈拍動消失、爪床出血テスト陰性。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>ATE救急除痛</strong>: 純μオピオイド（フェンタニル 2〜5 μg/kg bolus後 CRI、または メサドン 0.2〜0.3 mg/kg）。<br/>・<span class="badge-new">【最新知見】2剤併用抗血栓療法メタアナリシス（MDPI Animals 2025）</span>: クロピドグレル（18.75 mg/cat PO SID）＋ リバーロキサバン（0.5〜1.0 mg/kg PO SID）または ダルテパリン併用が再発率を有意に抑制。<br/>・<strong>心不全管理</strong>: 酸素、低用量フロセミド（0.5〜1.0 mg/kg）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>猫ATEに対するt-PA / ストレプトキナーゼ等の血栓溶解療法のルーチン使用の否定</strong>: 急速な血栓溶解は、下肢に鬱滞した高濃度のカリウムや乳酸が体循環へ逆流する「致死性再灌流障害（Reperfusion injury・高K血症性心停止）」や出血性合併症を高率に誘発し生存率を改善しないため、現在は内科的抗血栓療法（クロピドグレル＋リバーロキサバン）＋除痛管理が推奨され、積極的血栓溶解は否定されている。
+                </div>
+<h3>6. 予後</h3>
+<p>両側完全麻痺ATEの初期生存率は35〜45%。2剤併用抗血栓療法により長期再発予防が可能。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1K_hCOwlXTcdbxh7NjGBt3dduwuuwer6C/view?usp=drivesdk" target="_blank">01_循環器科_詳細まとめ.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1wEdV5idAh675kSd2Ft3mPCVc1dpMJAo_/view?usp=drivesdk" target="_blank">救急ブートキャンプ⑥HCM.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1MPzHl9fj4Wb0yF_2rPOmzaD5qLAzFf5T/view?usp=drivesdk" target="_blank">救急ブートキャンプ⑦ATE.pdf</a></li>
+<li>Drive実測画像: <a href="https://drive.google.com/file/d/11qu6xMMMv514zMBnSikarkQkG1eDVEMc/view?usp=drivesdk" target="_blank">心エコー計測実画像 (IVSd 8.0mm).png</a></li>
+<li>最新文献: <a href="https://www.mdpi.com/2076-2615/15/24/3539" target="_blank">Treatment and Prevention of ATE in Cats (MDPI 2025)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-ph">
+<h2>
+<span>肺高血圧症 (PH: Pulmonary Hypertension)</span>
+<span class="badge-category">4.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>安静時平均肺動脈圧（mPAP ≧ 25 mmHg）の上昇を特徴とする病態。右室肥大・拡大、三尖弁逆流（TR）、右心不全（腹水）、失神を招く。</p>
+<h3>2. 病態生理</h3>
+<p>前毛細血管性（呼吸器疾患・PTE）と後毛細血管性（MMVD等）に分類。右室後負荷増大に伴い心室中隔変形（D-shape）が生じる。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">心エコー</span> ドプラ計測・右心系</div>
+<p><strong>TR最高流速</strong> ≧ 3.4 m/s（圧較差 &gt; 46 mmHg）、<strong>PR流速</strong> ≧ 2.5 m/s。<br/><strong>PA/Ao比</strong> &gt; 1.0、<strong>RPAD index</strong> &lt; 29.5%。<br/>短軸断面での収縮期/拡張期心室中隔扁平化（D-shape）。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">胸部X線</span> 主肺動脈拡張</div>
+<p>主肺動脈幹の拡張（DV像1〜2時方向の膨隆）、右心拡大（逆D字型心陰影）、後大静脈拡張。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>PDE-5阻害薬</strong>: シルデナフィル（0.5〜1.0 mg/kg PO TID、最大 2.0 mg/kg TID）。<br/>・<span class="badge-new">【最新知見】シルデナフィル＋ベラプロスト併用（JVC 2025）</span>: シルデナフィル抵抗性例に対しPGI2誘導体ベラプロスト（1〜3 μg/kg PO BID）追加が肺血管抵抗と失神を有意に軽減。<br/>・<span class="badge-new">【最新知見】タダラフィル1日1回プロトコル</span>: タダラフィル（1.0 mg/kg PO SID）が同等効果でコンプライアンス向上。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>TR逆流面積（カラーモザイクの広さ）単独でのPH重症度判定の否定</strong>: カラーモザイクの広さは右房コンプライアンスやゲイン設定に左右される。ベルヌーイ式に基づく「TR最高流速（ピーク速度）」と心室中隔扁平化（D-shape）などの多角的所見（ACVIM 2020基準）で総合診断する。
+                </div>
+<h3>6. 予後</h3>
+<p>原因疾患のコントロールと併用肺血管拡張療法により失神頻度およびQOLが顕著に改善。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1K_hCOwlXTcdbxh7NjGBt3dduwuuwer6C/view?usp=drivesdk" target="_blank">01_循環器科_詳細まとめ.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1nBlzv7x-0Ar6QM7M_P_M35OKCHkmaPkp/view?usp=drivesdk" target="_blank">救急ブートキャンプ⑬肺高血圧.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/10HRpCIP8nPh3EuTG_rlUsIhsu82iWAC_/view?usp=drivesdk" target="_blank">肺高血圧症の概要、評価、治療.pdf</a></li>
+<li>最新文献: <a href="https://www.e-jvc.org/journal/view.html?uid=2901&amp;vmd=Full" target="_blank">Sildenafil and Beraprost in Canine PH (JVC 2025)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-tamponade">
+<h2>
+<span>心膜液貯留・心タンポナーデ ＆ 左房破裂 (LAT)</span>
+<span class="badge-category">4.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>心膜腔内液体貯留により心嚢内圧が上昇し、拡張期心充満が障害されて閉塞性ショックを惹起する超緊急疾患。</p>
+<h3>2. 病態生理</h3>
+<p>心嚢内圧が右房・右室拡張期圧を超過すると心室拡張期虚脱（Collapse）が生じ、1回拍出量が激減して低血圧・奇脈・静脈鬱滞を招く。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">心エコー</span> 心膜腔・右房右室虚脱</div>
+<p>心外膜と壁側心膜間の無エコー液体スペース。<strong>拡張期右心房壁虚脱（RA collapse）および右室拡張早期虚脱</strong>。左房破裂（LAT）では心膜腔内血餅形成および左房内心内膜血栓。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">胸部X線</span> グローブ状心陰影</div>
+<p>境界明瞭な巨大球状心陰影（Globular heart / Water bottle silhouette）、後大静脈拡張。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>緊急心膜穿刺（Pericardiocentesis）</strong>: 右側第4〜6肋間より超音波ガイド下に18〜20Gカテーテルで穿刺排液。<br/>・<span class="badge-new">【最新知見】穿刺前晶質液負荷RCT（JVECC 2026）</span>: 低血圧犬に対し穿刺直前の晶質液ボーラス（10〜20 mL/kg）投与が血圧を安全に底上げし虚脱を防止。<br/>・<strong>左房破裂</strong>: トラネキサム酸（10 mg/kg）＋ アドナ（0.5 mg/kg）併用。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>心タンポナーデに対する利尿薬・血管拡張薬投与の絶対禁止（禁忌）</strong>: 心原性ショックと誤認してフロセミドやACE阻害薬を投与すると、前負荷がさらに激減して急速に心肺停止に至るため絶対禁忌。治療は「物理的減圧（心膜穿刺）」のみが奏効する。<br/>
+                    2. <strong>強心薬（ドブタミン等）の単独依存の否定</strong>: 収縮障害ではなく心充満障害であるため、穿刺減圧なしでの強心薬投与は効果がない。
+                </div>
+<h3>6. 予後</h3>
+<p>心膜穿刺による即時救命率は90%以上。特発性心膜炎では良好、血管肉腫や重度左房破裂では予後慎重。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1K_hCOwlXTcdbxh7NjGBt3dduwuuwer6C/view?usp=drivesdk" target="_blank">01_循環器科_詳細まとめ.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1AIwCqnhNC3PYIElYfgY0-b95_0muO8X4/view?usp=drivesdk" target="_blank">JaVECCSカテーテル実習配布資料.pdf</a></li>
+<li>最新文献: <a href="https://pubmed.ncbi.nlm.nih.gov/41711340/" target="_blank">Pre-pericardiocentesis fluid therapy in dogs (JVECC 2026)</a></li>
+</ul>
+</article>
+</section>
+<section id="sec-cat-gi">
+<article class="article-card" id="art-gdv">
+<h2>
+<span>胃拡張捻転症候群 (GDV: Gastric Dilatation-Volvulus)</span>
+<span class="badge-category">5.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>大型深胸郭犬に好発する致死性超緊急疾患。胃が時計回りに捻転し、胃内ガス・液体が急速貯留。後大静脈・門脈圧迫による閉塞性ショック、胃壁虚血壊死、脾動静脈鬱血・捻転を惹起する。</p>
+<h3>2. 病態生理</h3>
+<p>静脈還流急減による心拍出量低下と不整脈（心室期外収縮・VT）。胃壁微小循環不全による全層壊死・穿孔。<strong>救急減圧</strong>：右側側腹壁（最大鼓音部）から14〜16G針での経皮的胃穿刺抜気（Trocarization）を即座に実施。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">腹部X線 (右下横臥位)</span> ダブルバブルサイン</div>
+<p><strong>右下横臥位X線が診断のゴールドスタンダード</strong>。幽門部が背側前方に変位し軟部組織棚でガス貯留した胃底・体部と分離される「ダブルバブルサイン（Double bubble sign / 逆Cサイン）」を描出。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">肉眼・術中所見</span> 胃壁・大網変位</div>
+<p>開腹直下に胃を覆う大網が直視下に入る。胃壁の虚血性色調変化（正常ピンク〜鬱血暗赤〜壊死黒紫色）。脾臓の著明な鬱血肥大。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波検査</span> 腹部POCUS</div>
+<p>前腹部における巨大ガス界面エコー、後大静脈狭小化、脾静脈血流途絶。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>ショック輸液</strong>: 等張晶質液 20〜40 mL/kg 急速負荷（前肢ルート）。<br/>・<strong>緊急手術</strong>: 捻転解除、胃壁生存性評価、右側切開胃腹壁固定術（Incisional Gastropexy）。<br/>・<span class="badge-new">【最新知見】動態乳酸クリアランス（Animals 2025）</span>: 蘇生減圧後12〜24時間以内に42〜50%以上の乳酸低下達成で生存率90%以上。<br/>・<span class="badge-new">【最新知見】腹腔鏡下胃腹壁固定術（LAG: Vet Evidence 2025）</span>: 予防固定で開腹と同等強度（&gt; 30 N）を保持し低侵襲。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見・院内症例検討会からの実践的教訓】</strong><br/>
+                    1. <strong>胃壁穿刺抜気時の体表圧迫の絶対禁止（禁忌）</strong>: 胃穿刺針を刺入した状態で胃を体表から手で圧迫すると、針穴から高圧の胃内容物・細菌が腹腔内へ漏出し、致死的な敗血症性腹膜炎を誘発するため絶対禁忌。自然脱気とシリンジ吸引のみで減圧し、不十分な場合は速やかに太径胃管カテーテルを挿入する。<br/>
+                    2. <strong>初診時単回乳酸値（&gt; 6 mmol/L）のみでの安易な予後不良判定の否定</strong>: 初診時高乳酸値単独では胃壁壊死や死亡を正確に予測できない。蘇生減圧後12時間以内の「乳酸値50%以上低下（乳酸クリアランス）」を動的に追跡して判定する。
+                </div>
+<h3>6. 予後</h3>
+<p>早期減圧・ショック離脱後の外科固定により救命率は85〜90%以上。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1iKqh4HgBBV2C7C9196caDGzfCAOfH875/view?usp=drivesdk" target="_blank">03_消化器・腹部救急科_詳細まとめ.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1p3nDUGGAxbhh-G3kO9n8W65N7ZXf9DbK/view?usp=drivesdk" target="_blank">胃拡張捻転症候群 紀先生.pdf</a></li>
+<li>最新文献: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11851494/" target="_blank">GDV in Dogs: Analysis of 130 Cases (Animals 2025)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-pancreatitis">
+<h2>
+<span>急性膵炎 (Acute Pancreatitis / フザプロジブ・早期経腸栄養)</span>
+<span class="badge-category">5.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>膵腺房細胞内でのトリプシノーゲン異常活性化による自己消化、重度局所炎症、および血中への炎症性サイトカイン逸脱に伴う全身性炎症反応症候群（SIRS）を特徴とする急性炎症疾患。</p>
+<h3>2. 病態生理</h3>
+<p>膵酵素逸脱と局所虚血により膵実質壊死、周囲脂肪壊死、毛細血管透過性亢進、急性腹膜炎が進行する。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波検査</span> 腹部US</div>
+<p>膵臓腫大・低エコー化、膵周囲脂肪織の著明な高エコー化（脂肪壊死）、十二指腸コルゲートサイン、局所腹水貯留。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">X線検査</span> 腹部X線</div>
+<p>右前腹部のすりガラス状透過性低下（詳細消失）、十二指腸の下行脚外側変位・ガス拡張。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>循環維持・除痛</strong>: 等張晶質液補液、ブプレノルフィン（0.02〜0.04 mg/kg IV/SC q8h）または フェンタニルCRI、マロピタント（1 mg/kg SC）。<br/>・<span class="badge-new">【最新知見】好中球LFA-1阻害薬フザプロジブ（JVIM 2024）</span>: フザプロジブナトリウム（0.4 mg/kg IV SID 3日間）がSIRSを抑制し臨床スコア早期改善と入院期間短縮を達成。<br/>・<span class="badge-new">【最新知見】早期経腸栄養（JAVMA 2024）</span>: 循環蘇生後24〜48時間以内の早期経腸栄養（鼻食道チューブ等）が腸粘膜バリア保護・細菌移行防止。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>急性膵炎に対する長期絶食療法（NPO: Nil per os）の完全否定</strong>: 従来行われていた「膵臓を休ませるための数日間の絶食」は、腸粘膜萎縮、細菌移行（Bacterial translocation）、敗血症・死亡率を有意に増加させることが証明され完全否定。難治性嘔吐が制吐薬で制御され次第、24〜48時間以内に超低脂肪食の早期経腸栄養を開始することが国際標準。<br/>
+                    2. <strong>ルーチンの予防的抗菌薬投与の否定</strong>: 細菌感染の証拠がない急性膵炎に対する広域抗菌薬投与は予後を改善せず耐性菌を増やすため非推奨。
+                </div>
+<h3>6. 予後</h3>
+<p>軽症〜中等症の治癒率は80〜90%以上。重症壊死性膵炎・SIRS進展例は予後慎重。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1iKqh4HgBBV2C7C9196caDGzfCAOfH875/view?usp=drivesdk" target="_blank">03_消化器・腹部救急科_詳細まとめ.pdf</a></li>
+<li>最新文献: <a href="https://academic.oup.com/jvim/article/37/6/2084/8483234" target="_blank">Fuzapladib in Canine AP Randomized Study (JVIM 2024)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-gbm">
+<h2>
+<span>胆嚢粘液嚢腫 (GBM) ＆ 胆道破裂・胆汁性腹膜炎</span>
+<span class="badge-category">5.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>胆嚢粘膜の過形成とゼラチン状粘液の異常濃縮貯留。胆管閉塞、胆嚢壁虚血壊死、胆嚢破裂から致死性胆汁性腹膜炎を引き起こす。</p>
+<h3>2. 病態生理</h3>
+<p>粘液濃縮により胆嚢内圧が上昇し、胆嚢壁毛細血管が圧迫されて全層壊死・破裂を惹起。漏出した胆汁酸が腹膜を腐食し化学性・細菌性腹膜炎を招く。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波検査</span> 胆嚢US</div>
+<p>特徴的なキウイフルーツ様パターン（Kiwi-like pattern：中央粘液塊と放射状星芒状高エコー）、胆嚢壁肥厚・不連続性、周囲脂肪高エコー。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">生化学判定</span> 腹水 vs 血清</div>
+<p>腹水総ビリルビン濃度 ＞ 血清総ビリルビン濃度（比率 ≧ 2:1）で胆汁性腹膜炎を確定診断。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<span class="badge-new">【最新知見】待機的手術介入とVSS安全性（JAVMA 2025）</span>: 破裂後緊急手術（死亡率17-23%）に対し、破裂前の待機的胆嚢摘出術（死亡率2-5%）の優位性が実証。ベッセルシーリング（LigaSure等）による胆嚢管処理が安全性を向上。<br/>・<strong>腹膜炎管理</strong>: 試験開腹・胆嚢摘出、大網被覆、温生食腹腔洗浄（200〜300 mL/kg）、ドレナージ設置。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>進行性キウイ様パターンに対する内科保存療法への過度な固執の否定</strong>: キウイ様パターンが完成した進行期GBMは利胆薬（UDCA）等で消褪することは稀であり、破裂を待ってから緊急手術を行うと死亡率が約5〜10倍に跳ね上がるため、破裂前の計画的待機手術が強く推奨される。
+                </div>
+<h3>6. 予後</h3>
+<p>破裂前の待機的切除例では極めて良好（生存率 &gt; 95%）。破裂後胆汁性腹膜炎併発例では集中管理が必要。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1iKqh4HgBBV2C7C9196caDGzfCAOfH875/view?usp=drivesdk" target="_blank">03_消化器・腹部救急科_詳細まとめ.pdf</a></li>
+<li>最新文献: <a href="https://avmajournals.avma.org/view/journals/javma/263/6/javma.24.12.0789.xml" target="_blank">Management of Gallbladder Mucocele in Dogs (JAVMA 2025)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-peritonitis">
+<h2>
+<span>敗血症性腹膜炎・消化管穿孔 (Septic Peritonitis / ACS・DCS概念)</span>
+<span class="badge-category">5.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>消化管穿孔、腹腔内膿瘍破裂、子宮蓄膿症破裂等により腹腔内に細菌感染が生じ、激しい急性腹膜炎と敗血症性ショックを惹起する超緊急疾患。</p>
+<h3>2. 病態生理</h3>
+<p>エンドトキシン放出に伴い血管透過性亢進、大量の蛋白・体液喪失（第3腔への漏出）、血管拡張性ショック、多臓器不全へ進行する。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波検査</span> 腹部POCUS (AFS/FAST)</div>
+<p>腹腔内混濁腹水貯留。<strong>遊離ガス所見（EPSS: Enhanced Peritoneal Stripe Sign）</strong>：腹壁と内臓の界面の肥厚高エコーラインおよび多重反射アーチファクト（消化管穿孔確定）。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-cyto">顕微鏡・グラム染色</span> 腹水沈渣細胞診</div>
+<p>変性好中球内の細胞内貪食細菌像（Intracellular bacteria）。グラム染色（<a href="https://drive.google.com/file/d/1W8FyD6ouQ5F48XFQ2_hIOvIYZTTOgu1R/view?usp=drivesdk" target="_blank">グラム染色1.png</a>）によるGPC/GNB迅速判定。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">生化学比色判定</span> 腹水 vs 血清</div>
+<p>血清Glu − 腹水Glu ＞ 20 mg/dL、腹水Lac − 血清Lac ＞ 2.0 mmol/L。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>初期安定化</strong>: 晶質液ショック輸液＋ノルアドレナリンCRI＋広域抗菌薬（アンピシリン/スルバクタム 30 mg/kg ＋ エンロフロキサシン 5〜10 mg/kg IV）。<br/>・<strong>緊急開腹術</strong>: 穿孔部切除・吻合、壊死組織デブリードマン、温生理食塩水大量腹腔洗浄、閉鎖式サクションドレーン設置。<br/>・<span class="badge-new">【最新知見・院内症例発表】ACSの5本柱とDamage Control Surgery (DCS)</span>: 重症敗血症性腹膜炎で腹腔内圧亢進症（IAH/ACS）や致死的三徴（低体温・代謝性アシドーシス・凝固異常）を呈する場合、長時間の完全根治手術を行わず、短時間で止血・汚染遮断のみを行い閉腹（または開腹ドレナージ）してICU蘇生を優先するDCS概念を適用。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見・院内症例検討会からの実践的教訓】</strong><br/>
+                    1. <strong>ショック未離脱状態での安易な即時開腹の危険性</strong>: 循環虚脱・重度アシデミア・高乳酸のショック状態のまま麻酔導入・開腹を行うと術中急死を招く。抗菌薬投与と急速輸液・昇圧剤によりまず「ショックからの離脱・最低限の循環安定（MAP ≧ 65 mmHg）」を確認した上で手術室へ搬入する。
+                </div>
+<h3>6. 予後</h3>
+<p>早期診断・迅速手術・集中治療により救命率は約70〜75%。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1YK9OhGQkA8kMD5ngIFuPRqGsfBDvX_m6/view?usp=drivesdk" target="_blank">ハンドアウト④ FUJIFILM seminar 2026 POCUS.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1Q15dPV-7616EobmqcpSZOoirKlZBV3CO/view?usp=drivesdk" target="_blank">院内症例発表.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1al0KDoRkOG8E2N6Zxhrh4tJjiKA0J_Bg/view?usp=drivesdk" target="_blank">5月症例発表 谷口先生.pdf</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-toxicology">
+<h2>
+<span>誤食中毒・催吐処置 ＆ 静脈内脂肪乳剤 (ILE) 療法</span>
+<span class="badge-category">5.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>毒物（チョコレート、ネギ類、タバコ、薬剤、脂溶性毒物）または異物の誤飲誤食に対する迅速な消化管除染および特異的解毒治療。</p>
+<h3>2. 病態生理</h3>
+<p>催吐薬はCTZ（化学受容体引金帯）のD2受容体やα2受容体、または胃粘膜を刺激して嘔吐反射を誘発する。脂溶性毒物に対しては脂肪乳剤が血中で毒物を吸着（Lipid sink効果）して臓器障害を防ぐ。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">X線検査</span> 胃内異物・毒物</div>
+<p>金属異物、ボタン電池、骨片、高濃度不透過性物質の描出。消化管閉塞・遊離ガスの有無。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">内視鏡検査</span> 胃内異物摘出</div>
+<p>催吐禁忌異物（鋭利物・串・靴下等）の内視鏡下把持鉗子による低侵襲摘出。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>犬の催吐</strong>: <span class="badge-new">【最新知見】ロピニロール点眼薬（クレボル 3.75 mg/m2: 成功率95%）</span>、または アポモルヒネ（0.04 mg/kg IV/IM）。<br/>・<strong>猫の催吐</strong>: デクスメデトミジン（7〜10 μg/kg IM、アチパメゾールで拮抗）または トラネキサム酸（20〜50 mg/kg IV）。<br/>・<span class="badge-new">【最新知見】20%静脈用脂肪乳剤（ILE）療法（Frontiers 2024）</span>: イベルメクチン、局所麻酔薬（LAST）、猫のペルメトリン中毒に対し、20%脂肪乳剤（初期ボーラス 1.5〜2.0 mL/kg IV 15分、以後 0.25〜0.5 mL/kg/min CRI 30〜60分）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>食塩（塩水）による催吐の絶対禁止（禁忌）</strong>: 重篤な高ナトリウム血症、不可逆的脳浮腫、死亡事故を引き起こすため絶対に投与してはならない。<br/>
+                    2. <strong>高濃度過酸化水素水の胃粘膜壊死リスク（注意）</strong>: 3%過酸化水素水は催吐率が高いものの、過量投与で気腹症や重度の出血性胃粘膜壊死を招くため、現在はロピニロール点眼薬やアポモルヒネが第一選択。
+                </div>
+<h3>6. 予後</h3>
+<p>摂取後2時間以内の早期催吐・除染により中毒症状発現を完全に阻止可能。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1iKqh4HgBBV2C7C9196caDGzfCAOfH875/view?usp=drivesdk" target="_blank">03_消化器・腹部救急科_詳細まとめ.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1XxlqZw_BKwifa31Svir0-RK6ELUAsUQZ/view?usp=drivesdk" target="_blank">救急ブートキャンプ12誤食中毒.pdf</a></li>
+<li>最新文献: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11461450/" target="_blank">Evaluation of ILE in Veterinary Toxicities (Frontiers 2024)</a></li>
+</ul>
+</article>
+</section>
+<section id="sec-cat-renal">
+<article class="article-card" id="art-aki-rrt">
+<h2>
+<span>急性腎障害 (IRIS 2024 AKIコンセンサス) ＆ 血液浄化療法</span>
+<span class="badge-category">6.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>毒物、虚血、敗血症、感染症（レプトスピラ等）により腎機能が急激に低下し、糸球体濾過量激減、高窒素血症、電解質・酸塩基平衡異常を惹起する症候群。</p>
+<h3>2. 病態生理</h3>
+<p>尿細管上皮細胞壊死・脱落により管腔閉塞、間質浮腫、GFR低下が進行する。<br/><span class="badge-new">【最新知見】IRIS AKI 2024 改訂基準（Vet J 2024）</span>: 非窒素血症性AKI（Grade 1）を「48時間以内の血清Cre ≧ 0.3 mg/dL上昇、または6時間以上の乏尿（&lt; 1.0 mL/kg/hr）」と明確に定義。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">腎臓超音波</span> 実質・皮髄境界</div>
+<p>腎腫大・腎皮質エコー源性上昇、皮髄境界不明瞭化、エチレングリコール中毒時の「ヘイローサイン（Halo sign）」、腎盂拡張（&gt; 3〜4 mm＝閉塞性除外）。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>内科療法</strong>: 等張晶質液補液（脱水補正＋尿量モニタリング）、利尿反応なければ過剰輸液停止。<br/>・<strong>持続的腎代替療法（CRRT / CVVHDF）</strong>: 敗血症性ショックや体液過剰（&gt; 10%）を伴う重症AKI犬に対し局所シトレート抗凝固を用いた低速透析濾過。<br/>・<strong>腹膜透析（PD）</strong>: 猫・小型犬での適応、中性透析液による腹膜保護。<br/>・<span class="badge-new">【最新知見・透析学会報告】CVカテーテル管理</span>: 先端は右心房内上2/3に配置（下1/3は不整脈リスク）。閉塞時はウロキナーゼ・ガイドワイヤーブラッシング・ヘパリン生食ロック。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>無尿・乏尿性AKIに対する過剰輸液（Fluid overload）の禁止</strong>: 利尿がつかない乏尿患者に対して「尿を出そうとして輸液量を増やし続ける」ことは肺水腫・高血圧・死亡率上昇を直結させるため厳禁。体液過剰率 &gt; 10%に達する前に早期に血液透析（HD/CRRT/PD）へ移行する。<br/>
+                    2. <strong>利尿目的での低用量ドパミン（腎ドパミン）投与の否定</strong>: 腎血流を増やし利尿を促すエビデンスはなく、不整脈リスクを高めるため否定。
+                </div>
+<h3>6. 予後</h3>
+<p>中毒性・感染性AKIで早期に血液透析/CRRTを導入できた症例の離脱救命率は約50〜60%。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1FOh99gRsjuCgqL6V_fPr57Ljp2fK_l1d/view?usp=drivesdk" target="_blank">04_腎泌尿器科・血液浄化_詳細まとめ.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1s_qF-ZbmUSzbnlgqqHemmw0f-TUKCQ9b/view?usp=drivesdk" target="_blank">透析学会参加報告.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1N8XhQy939a3J93E8DxGhif7GKhS-ygvY/view?usp=drivesdk" target="_blank">２月症例検討‐腹膜透析_杉田.pptx</a></li>
+<li>最新文献: <a href="https://pubmed.ncbi.nlm.nih.gov/38325516/" target="_blank">IRIS AKI Guidelines (Vet J 2024)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-flutd-sub">
+<h2>
+<span>猫の下部尿路閉塞・閉塞後利尿 (POD) ＆ SUB 3.0システム</span>
+<span class="badge-category">6.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>雄猫に多発する尿道結石・粘液栓子による急性尿閉、および尿管結石による上部尿路閉塞。急性後腎性AKI、致死的高カリウム血症、閉塞解除後の閉塞後利尿（POD）を惹起する。</p>
+<h3>2. 病態生理</h3>
+<p>尿閉により膀胱内圧・腎盂内圧が急上昇しGFRが停止。高カリウム血症性心停止リスク。尿閉解除後は鬱滞溶質排泄と尿細管再吸収不全により大量の浸透圧利尿（POD）が生じる。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波検査</span> 膀胱・腎盂</div>
+<p>重度緊満した巨大膀胱、膀胱内微小結石・粘液スラッジエコー、尿道球部拡張。尿管結石では腎盂拡張（&gt; 3〜4 mm）および尿管内高エコー結石・音響陰影。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">X線検査</span> 尿路造影/単純X線</div>
+<p>陰茎部〜坐骨部尿道内の不透過性結石、膀胱陰影拡大。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>高K血症是正</strong>: グルコン酸カルシウム（10%液 0.5〜1.0 mL/kg IV）＋ GI療法。<br/>・<strong>尿道カテーテル留置</strong>: 3〜4Frカテーテルによる愛護的フラッシング開通。<br/>・<strong>閉塞後利尿（POD）管理</strong>: 前時間尿量と同量の等張晶質液を1時間毎に等量補充＋KCl添加。<br/>・<span class="badge-new">【最新知見】皮下尿管バイパス（SUB 3.0: AJVR 2025）</span>: 尿管閉塞に対するSUB 3.0システム設置とT-EDTAフラッシング。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>尿道閉塞猫に対するプラゾシン（Prazosin）ルーチン投与の否定</strong>: 国際猫医学会（iCatCare 2025）およびJVIMガイドラインにて、プラゾシンは再閉塞率や臨床転帰を改善せず、低血圧・沈鬱などの副作用が増加するためルーチン使用は非推奨（否定）。鎮痛薬（ブプレノルフィン）と環境ストレス緩和（ガバペンチン）を優先する。
+                </div>
+<h3>6. 予後</h3>
+<p>適切なカテーテル管理とPOD補液により尿閉解除後の生存率は90%以上。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1FOh99gRsjuCgqL6V_fPr57Ljp2fK_l1d/view?usp=drivesdk" target="_blank">04_腎泌尿器科・血液浄化_詳細まとめ.pdf</a></li>
+<li>最新文献: <a href="https://avmajournals.avma.org/view/journals/ajvr/86/5/ajvr.24.09.0255.xml" target="_blank">SUB 3.0 Device in Cats (AJVR 2025)</a></li>
+</ul>
+</article>
+</section>
+<section id="sec-cat-neuro">
+<article class="article-card" id="art-epilepsy">
+<h2>
+<span>てんかん発作重積状態 (Status Epilepticus / ACVIM 2024)</span>
+<span class="badge-category">7.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>5分以上持続する全身性痙攣発作、または意識回復のない反復発作（重積発作）。高体温、脳浮腫、不可逆的神経細胞死を招く超緊急疾患。</p>
+<h3>2. 病態生理</h3>
+<p>発作遷延に伴いGABA-A受容体が細胞内へ内在化（脱感作）し、NMDA受容体（興奮性）が過剰発現。ベンゾジアゼピン単剤への抵抗性が急速に形成される。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-mri">脳MRI検査</span> T2W/FLAIR/DWI</div>
+<p>海馬・大脳皮質・梨状葉における対称性〜非対称性T2W/FLAIR高信号（細胞障害性・血管原性脳浮腫）、拡散強調像（DWI）での高信号。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>初期介入</strong>: <span class="badge-new">【最新知見】点鼻ミダゾラム（JVIM 2024）</span>: 静脈確保困難時、点鼻ミダゾラム（0.2〜0.5 mg/kg MAD使用 IN）が直腸ジアゼパムより速やかに奏効。<br/>・<strong>抗てんかん薬負荷</strong>: レベチラセタム（60 mg/kg IV 5〜10分）または フェノバルビタール（2〜4 mg/kg slow IV）。<br/>・<span class="badge-new">【最新知見】難治性重積へのケタミンCRI（JVIM 2024）</span>: ケタミン（1〜5 mg/kg IV bolus後 0.1〜0.5 mg/kg/hr CRI）がNMDA興奮毒性を直接遮断。<br/>・プロポフォールCRI、デクスメデトミジンCRI。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>難治性重積発作におけるベンゾジアゼピン単剤反復投与の限界と否定</strong>: 発作持続によりGABA受容体が内在化するため、ベンゾジアゼピン（ジアゼパム/ミダゾラム）を3回以上漫然と反復することは効果が薄く呼吸抑制を悪化させる。速やかに第2選択薬（レベチラセタム大量負荷 60 mg/kg、フェノバール、ケタミンCRI）へエスカレーションすることが標準。
+                </div>
+<h3>6. 予後</h3>
+<p>発作開始から30分以内の早期制御により脳後遺症なき回復率が向上。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1zKlUTl4o8tQEVUiIzdVZ8wki_3YhJUa0/view?usp=drivesdk" target="_blank">06_神経科_詳細まとめ.pdf</a></li>
+<li>最新文献: <a href="https://academic.oup.com/jvim/article/38/1/19/8448818" target="_blank">ACVIM Consensus on Status Epilepticus (JVIM 2024)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-ih-tcd">
+<h2>
+<span>頭蓋内圧亢進症 (IH) ＆ 経頭蓋超音波ドプラ (TCD)・IVDD</span>
+<span class="badge-category">7.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>脳浮腫、脳腫瘍、水頭症、外傷性脳損傷により頭蓋内圧が亢進し、脳灌流圧低下と脳ヘルニアを惹起する病態。椎間板ヘルニア（IVDD）は脊髄圧迫による疼痛・麻痺を呈する。</p>
+<h3>2. 病態生理</h3>
+<p>モンロー・ケリーの法則に基づき代償限界を超えるとICPが急上昇し脳虚血が進行。クッシング現象（収縮期高血圧＋徐脈）が出現する。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波検査</span> 経頭蓋ドプラ (TCD)</div>
+<p><span class="badge-new">【最新知見】TCD脳血流評価（report03.pdf）</span>: 拡張末期流速（Dm）低下、<strong>Sm/Dm比 ≧ 1.78への上昇</strong>（感度62%、特異度92%）。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-mri">MRI検査</span> 脳・脊髄MRI</div>
+<p>脳溝消失、脳室狭小化、小脳テント/大孔ヘルニア。IVDDでは椎間板物質の脊柱管内脱出、脊髄圧迫・T2W高信号（浮腫/軟化症）。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>脳圧降下療法</strong>: マンニトール（0.5〜1.0 g/kg IV 15分）または 高張食塩水（7.2% NaCl 3〜5 mL/kg IV）、頭部30度挙上、過換気回避（PaCO2 35〜40 mmHg維持）。<br/>・<strong>IVDD</strong>: Grade 1〜2はケージレスト＋消炎除痛、Grade 3以上は早期片側椎弓切除術（Hemilaminectomy）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>急性脊髄損傷・IVDDに対する高用量ステロイドパルス（MPSS 30mg/kg）の完全非推奨（否定）</strong>: ACVIMコンセンサスにおいて、高用量メチルプレドニゾロンパルス療法は重篤な消化管出血・穿孔、感染リスクを大幅に増加させ、機能回復率を改善しないことが証明され完全否定。NSAIDsまたは低用量ステロイドと早期外科減圧が標準。<br/>
+                    2. <strong>脳圧降下目的でのルーチンの強力過換気（PaCO2 &lt; 30 mmHg）の否定</strong>: 過剰な過換気は脳血管を過度に収縮させ不可逆的な虚血性脳梗塞を誘発するため非推奨。
+                </div>
+<h3>6. 予後</h3>
+<p>脳ヘルニア発症前の早期減圧およびIVDD深部痛覚消失後24〜48時間以内の早期手術が予後良好の鍵。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1zKlUTl4o8tQEVUiIzdVZ8wki_3YhJUa0/view?usp=drivesdk" target="_blank">06_神経科_詳細まとめ.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1Mgaa6NPoa70mfknaP_YPEHGuyHDuRs-1/view?usp=drivesdk" target="_blank">report03.pdf (TCD脳血流評価)</a></li>
+</ul>
+</article>
+</section>
+<section id="sec-cat-misc">
+<article class="article-card" id="art-polycythemia">
+<h2>
+<span>多血症（赤血球増多症）に対する瀉血療法・循環管理</span>
+<span class="badge-category">8.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>ヘマトクリット値（HCT &gt; 65〜80%）が著明に上昇し、血液高粘稠度症候群、末梢循環障害、血栓塞栓症、肺出血・喀血、中枢神経虚脱を惹起する疾患。</p>
+<h3>2. 病態生理</h3>
+<p>赤血球過剰により微小循環抵抗が幾何級数的に増大し組織低酸素症が進行。過度の容量負荷や利尿薬投与は代償不全を招く。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">血液検査・身体所見</span> HCT動態</div>
+<p>HCT &gt; 65〜80%、暗赤色粘稠血液、毛細血管充血、チアノーゼ、大量喀血、意識混濁。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波・X線</span> 肺・心エコー</div>
+<p>肺野全体の多発B-line（肺出血/透過性亢進）、心エコーでの左室前負荷低下。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>瀉血プロトコル</strong>: 1回あたり 7〜10 mL/kg ずつ頸静脈等より愛護的に抜血。<br/>・<strong>等量晶質液置換</strong>: 抜血と同量（1:1）または1.2倍量の等張晶質液（乳酸リンゲル等）を静脈内同時補充し循環血液量を維持。<br/>・<strong>虚脱・ショック管理</strong>: 急激な血圧低下時、ノルアドレナリンCRIおよび高張食塩水（1 mL/kg slow IV）、必要に応じた人工呼吸管理。<br/>・<strong>長期管理</strong>: ヒドロキシウレア（30〜50 mg/kg PO SID〜BID 初期負荷後漸減）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見・院内症例検討会からの実践的教訓】</strong><br/>
+                    1. <strong>輸液補充なしでの急速大量瀉血の禁止</strong>: 輸液を補充せずに一度に15 mL/kg以上を急速抜血すると、急激な循環血液量減少性ショック・心肺停止を誘発する。必ず「少量ずつの抜血と等量輸液置換」を並行して行う。<br/>
+                    2. <strong>喀血・呼吸促迫時の利尿薬（フロセミド）の誤投与の回避</strong>: 肺水腫と誤認してフロセミドを投与すると、脱水をさらに悪化させて血液濃縮・血栓塞栓死を招く。心エコーでMMVD等を除外し多血症による肺出血を鑑別する。
+                </div>
+<h3>6. 予後</h3>
+<p>適切な瀉血とヒドロキシウレア維持療法により長期生存が可能。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1E0eUf-WDXXDbYfP28z1YlUCRTPtcS6am/view?usp=drivesdk" target="_blank">2026.3.6 症例検討会 飯沼海仁.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1kxqCe1-i-kNVHy5AIGiMb1T4m1brzu7w/view?usp=drivesdk" target="_blank">07_血液・凝固・免疫疾患_詳細まとめ.pdf</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-imha-dic">
+<h2>
+<span>免疫介在性溶血性貧血 (IMHA) ＆ 凝固異常・DIC</span>
+<span class="badge-category">8.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>IMHAは赤血球自己抗体による溶血性貧血。DICは過剰な凝固活性化により微小血栓と出血傾向が併発する致死性症候群。</p>
+<h3>2. 病態生理</h3>
+<p>マクロファージによる血管外溶血または補体による血管内溶血。微小血栓多発により肺血栓塞栓症（PTE）や多臓器不全を併発する。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-cyto">血液塗抹・顕微鏡</span> 球状赤血球・凝集</div>
+<p>球状赤血球症（Spherocytes：中心淡明を欠く小型濃染赤血球）、赤血球大小不同、多染性、生理食塩水自己凝集陽性。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">肉眼所見</span> 粘膜・尿色調</div>
+<p>可視粘膜の重度蒼白および黄疸（Icterus）。血管内溶血時のポートワイン様ヘモグロビン尿。DICでの点状・斑状出血。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>初期免疫抑制療法</strong>: プレドニゾロン 2 mg/kg/day（分割投与）。<br/>・<strong>血栓予防</strong>: リバーロキサバン（1〜2 mg/kg PO SID）。<br/>・<strong>輸血療法</strong>: 適合血輸血（猫B型猫へのA型輸血は致死性急性溶血のためクロスマッチ必須）。<br/>・<strong>DIC管理</strong>: 原疾患治療＋新鮮凍結血漿（FFP 10〜20 mL/kg）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>初日からの第2選択免疫抑制薬（シクロスポリン/ミコフェノール酸）のルーチン併用の否定</strong>: ACVIMコンセンサス（JVIM 2024）にて、非重症例において初日から多剤併用を行ってもプレドニゾロン単剤と生存率に有意差はなく、副作用と薬剤費用が増加するため否定。重度血管内溶血やプレドニゾロン不応例に限定して追加する。<br/>
+                    2. <strong>アスピリン単独での血栓予防の非推奨</strong>: アスピリン単独は抗血栓効果が不十分であり、リバーロキサバン（または低分子ヘパリン）が第一選択。
+                </div>
+<h3>6. 予後</h3>
+<p>PTE発症防止と適切な免疫抑制により30日生存率は75%前後に維持可能。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1kxqCe1-i-kNVHy5AIGiMb1T4m1brzu7w/view?usp=drivesdk" target="_blank">07_血液・凝固・免疫疾患_詳細まとめ.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1thOUy6MigqSDsNMT3pedDJF3WhpjSNQD/view?usp=drivesdk" target="_blank">凝固系について.pdf</a></li>
+<li>最新文献: <a href="https://academic.oup.com/jvim/article/38/5/2480/8448608" target="_blank">Methylprednisolone in Canine IMHA (JVIM 2024)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-dka">
+<h2>
+<span>糖尿病性ケトアシドーシス (DKA AAHA 2026/iCatCare 2025)</span>
+<span class="badge-category">8.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>インスリン欠乏と拮抗ホルモン過剰により脂肪分解・ケトン体産生が亢進し、高血糖、高アニオンギャップ代謝性アシドーシス、重度脱水を惹起する内分泌救急疾患。</p>
+<h3>2. 病態生理</h3>
+<p>浸透圧利尿による脱水と電解質喪失（K, P, Na）。ケトン体蓄積による重度アシデミアと循環不全。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">CGM持続モニタリング</span> FreeStyle リブレ3</div>
+<p><span class="badge-new">【最新知見】FreeStyle リブレ3活用（JVIM 2026）</span>: 間質液グルコースのリアルタイム連続監視により無症候性夜間低血糖を早期検出。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波検査</span> 併発疾患評価</div>
+<p>膵炎（膵周囲高エコー）、胆管肝炎、副腎肥大、腎盂腎炎のスクリーニング。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>初期輸液蘇生</strong>: 等張晶質液で脱水補正（インスリン投与前4〜6時間先行）。<br/>・<strong>低用量インスリンCRI</strong>: レギュラーインスリン（0.05〜0.1 U/kg/hr CRI：毎時50〜75 mg/dL降下）。血糖 &lt; 250 mg/dLで5%ブドウ糖追加。<br/>・<strong>電解質補正</strong>: KCl（20〜40 mEq/L）＋ リン酸カリウムCRI（0.01〜0.03 mmol/kg/hr）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>来院直後からの即時インスリン大量ボーラス投与の禁止（禁忌）</strong>: 循環血液量未回復の状態でインスリンを先行投与すると、細胞内への水・K・Pの急速移行による「血管虚脱・致死的低カリウム/低リン血症性心停止・溶血」を引き起こすため絶対禁忌。まず晶質液補液を4〜6時間先行させてから低用量インスリンを開始する。<br/>
+                    2. <strong>急激な血糖降下（&gt; 100 mg/dL/hr）の回避</strong>: 脳浮腫リスクのため、降下速度は50〜75 mg/dL/hrに抑える。
+                </div>
+<h3>6. 予後</h3>
+<p>プロトコルに沿った緩徐な血糖・電解質補正により生存退院率は85%以上。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/18jUNYdrwdQArnoqxLrHGXMxBdDAkcYED/view?usp=drivesdk" target="_blank">08_内分泌・代謝科_詳細まとめ.pdf</a></li>
+<li>最新文献: <a href="https://academic.oup.com/jvim/article/40/1/aalaf049/8429720" target="_blank">FreeStyle Libre 3 in Diabetic Cats (JVIM 2026)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-fip">
+<h2>
+<span>猫伝染性腹膜炎 (FIP抗ウイルス薬 GS-441524 / モルヌピラビル)</span>
+<span class="badge-category">8.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>猫コロナウイルス（FCoV）突然変異による致死性免疫介在性血管炎。滲出型（ウェット）、非滲出型（ドライ）、中枢神経型、眼型に分類される。</p>
+<h3>2. 病態生理</h3>
+<p>変異ウイルスが単球・マクロファージ内で増殖し全身血管炎を惹起。血管透過性亢進による高蛋白性体液貯留や肉芽腫を形成する。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波検査</span> 腹部/胸部US</div>
+<p>粘稠な高エコー微粒子を含む腹水・胸水貯留、腹腔内リンパ節腫大、腸管壁層構造不整・肉芽腫性肥厚。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">肉眼・眼底所見</span> 滲出液・ぶどう膜炎</div>
+<p>黄色粘稠で泡立つ腹水（リバルタ反応陽性・高蛋白）。眼底：前房蓄膿、フィブリン析出、網膜血管炎・網膜剥離。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>GS-441524用量</strong>: 滲出型/非神経型 4〜6 mg/kg PO/SC SID、眼型 8〜10 mg/kg SID、中枢神経型 10〜15 mg/kg SID。<br/>・<span class="badge-new">【最新知見】モルヌピラビル（Frontiers 2024）</span>: 経口モルヌピラビル（12〜15 mg/kg PO BID）がGS耐性株・再発時の有効なレスキュー薬。<br/>・<span class="badge-new">【最新知見】42日間短縮投与（Viruses 2024）</span>: 非神経型で42日間（6週間）の経口GS投与で同等治癒率（&gt; 90%）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>FIP＝不治の病・安楽死勧告という旧概念の完全否定</strong>: ヌクレオシドアナログ（GS-441524およびモルヌピラビル）の登場により、従来の「致死率100%」から「治癒率85〜90%以上」へと完全に克服された。画一的な安楽死勧告は否定される。<br/>
+                    2. <strong>インターフェロン・ステロイド単独治療の否定</strong>: 抗ウイルス薬なしのステロイド・インターフェロン単独投与は一時的緩和に留まり根治しない。
+                </div>
+<h3>6. 予後</h3>
+<p>抗ウイルス薬プロトコルにより、従来の致死率100%から治癒率85〜90%以上へ劇的に改善。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1smQB3aQU97Uqvg4_Vybin42yNZsP08kK/view?usp=drivesdk" target="_blank">05_感染症・抗菌薬・微生物_詳細まとめ.pdf</a></li>
+<li>最新文献: <a href="https://pubmed.ncbi.nlm.nih.gov/39091389/" target="_blank">GS-441524 and Molnupiravir for FIP (Frontiers 2024)</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-surgery-fuse">
+<h2>
+<span>膝蓋骨脱臼 (TBR vs TWR) ＆ エネルギーデバイス安全基準 (FUSE 2026)</span>
+<span class="badge-category">8.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>膝蓋骨脱臼（PL）は小型犬好発の後肢整形外科疾患。FUSEは手術時エネルギーデバイス（超音波凝固切開装置 vs ベッセルシーリング）の安全使用基準。</p>
+<h3>2. 病態生理</h3>
+<p>滑車溝低形成と大腿四頭筋アライメント不整による膝蓋骨内外側脱臼。超音波切開装置では作動直後の残留熱により全層性組織壊死リスクが生じる。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">X線検査</span> 後肢スカイライン/直視</div>
+<p>大腿骨遠位滑車溝の深度評価（スカイライン像）、膝蓋骨脱位、大腿骨近位関節角（aLDFA）、脛骨近位関節角（MPTA）骨変形評価。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-gross">術中所見</span> 滑車溝形成</div>
+<p>滑車溝ブロック切除（TBR）による硝子軟骨温存面と均一な深さの形成。脛骨粗面転位術（TTT）による膝蓋靭帯伸展機構直線化。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<span class="badge-new">【最新知見】膝蓋骨脱臼 TBR vs TWR 長期OA比較（Animals 2025）</span>: TBRとTWRはTTT併用下で術後長期（1〜3年）の関節炎進行度・機能スコアに有意差なし。<br/>・<span class="badge-new">【最新知見】FUSE安全基準（第112回日本獣医麻酔外科学会 2026）</span>: USAD作動直後にブレード・シャフトに<strong>60℃超の残留熱が約45秒間保持</strong>されるため重要臓器近傍での冷却時間遵守と生食水中作動クリーニングが必須。VSSは組織インピーダンス制御により7 mm径血管まで安全封止。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>軟部組織再建単独（滑車溝形成なし）での高グレードPL整復の否定</strong>: Grade 3〜4において骨切り（滑車溝造材・TTT）を伴わない関節包縫縮単独手術は再脱臼率が極めて高いため非推奨。<br/>
+                    2. <strong>エネルギーデバイス作動直後のシャフト接触による副損傷の警告</strong>: 超音波切開装置（USAD）作動直後はブレードだけでなくシャフトも60℃以上になっているため、作動直後に大腿動静脈や腸管に接触させてはならない。
+                </div>
+<h3>6. 予後</h3>
+<p>アライメント補正手術により90%以上で良好な歩行機能を回復。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1XHpWNPyMTnZa5a-b69VK2hyJ-4Gr72jm/view?usp=drivesdk" target="_blank">10_外科・整形外科・外傷_詳細まとめ.pdf</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1-bSJKy7EdqfeZI9U2V2F81HUnW__n61Z/view?usp=drivesdk" target="_blank">2026年獣医麻酔外科学会抄録.pdf</a></li>
+<li>最新文献: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12153589/" target="_blank">Trochleoplasties for Patellar Luxation (Animals 2025)</a></li>
+</ul>
+</article>
+</section>
+<section id="sec-cat-onco">
+<article class="article-card" id="art-hemangiosarcoma">
+<h2>
+<span>犬の脾臓血管肉腫に対するドキソルビシン（DOX）化学療法</span>
+<span class="badge-category">9.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>血管内皮細胞由来の悪性腫瘍。脾臓破裂による腹腔内出血・出血性ショックで救急来院することが多く、高率に肺・肝・大網へ微小転移する。</p>
+<h3>2. 病態生理</h3>
+<p>脾臓摘出単独での生存期間中央値（MST）は1〜3ヶ月に留まるが、術後ドキソルビシン化学療法の併用によりMSTは6〜9ヶ月（1年生存率 30〜40%）へ延長する。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">超音波・腹水検査</span> 脾臓腫瘤・血腹</div>
+<p>脾実質内の境界不明瞭・混合エコー性腫瘤（血腫・壊死腔）。腹水Ht &gt; 末梢Htの出血性腹水（<a href="https://drive.google.com/file/d/1t66fcaqeMCIgYL7npe1Fz99vkaks2ypl/view?usp=drivesdk" target="_blank">腹水Ht出血判定表</a>）。</p>
+</div>
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-xray">胸部X線</span> 転移病変</div>
+<p>肺野内の多発性結節影（ミリタリーパターン/キャノンボール）、右心耳内腫瘤（心膜液貯留）。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>DOXプロトコル</strong>: ドキソルビシン 30 mg/m²（または 1 mg/kg）を生食30 mLに希釈し30分かけてslow IV、3週間毎に5〜6回投与（累積最大 150〜180 mg/m²）。<br/>・<strong>前処置</strong>: ジフェンヒドラミン（2 mg/kg SC）、セレニア（1 mg/kg SC）、メトクロプラミド（1 mg/kg SC）。<br/>・<strong>好中球数による用量評価</strong>: &gt; 2000/μL（増量検討）、1500〜2000/μL（適正）、&lt; 1500/μL（抗菌薬投与・10〜25%減量）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見・化学療法管理基準】</strong><br/>
+                    1. <strong>ドキソルビシンの血管外漏出の絶対防止（壊死性毒性）</strong>: 血管外漏出により重度の皮膚・軟部組織全層壊死を起こすため、確実な静脈留置針単回穿刺と生食フラッシュによる血管内確認が必須。<br/>
+                    2. <strong>累積心毒性の監視</strong>: 犬では累積用量 &gt; 180 mg/m² で不可逆的拡張型心筋症様心不全を起こすため、投与前心エコー（FS/EF評価）と総投与量制限を遵守する。
+                </div>
+<h3>6. 予後</h3>
+<p>脾摘＋DOX併用によりMST 6〜9ヶ月。早期診断例では1年生存率が向上。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1P9YztHCGD--z05OWwt9Zyv6rtxKn1vDe/view?usp=drivesdk" target="_blank">血管肉腫.docx</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1XHpWNPyMTnZa5a-b69VK2hyJ-4Gr72jm/view?usp=drivesdk" target="_blank">10_外科・整形外科・外傷_詳細まとめ.pdf</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-chlorambucil-lymphoma">
+<h2>
+<span>猫の小細胞性消化器型リンパ腫に対するクロラムブシル（Leukeran）</span>
+<span class="badge-category">9.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>猫の消化管リンパ腫の中で低悪性度に分類されるT細胞性小細胞性リンパ腫。慢性的な体重減少、嘔吐、小腸壁肥厚を呈する。</p>
+<h3>2. 病態生理</h3>
+<p>粘膜固有層への小型異型リンパ球浸潤。高悪性度大細胞性リンパ腫（CHOPプロトコル適応）と異なり、アルキル化薬クロラムブシルとステロイドの併用が極めて高い奏効率を示す。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-us">消化管超音波</span> 小腸筋層肥厚</div>
+<p>空腸・回腸のびまん性筋層肥厚（Muscularis layer &gt; 正常比率）、層構造の温存（大細胞性では層構造消失・腫瘤形成）。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>クロラムブシル用量</strong>: 2〜4 mg/m² SID PO（錠剤が割れないため、5kg猫で2mg錠を3〜4日毎に1錠投与など週単位分割計算）。<br/>・<strong>プレドニゾロン</strong>: 1〜2 mg/kg PO SID 併用。<br/>・<strong>取り扱い注意</strong>: 遮光・冷蔵保存、空腹時投与推奨、CBC定期追跡（血小板減少監視）。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見・化学療法管理基準】</strong><br/>
+                    1. <strong>小細胞性リンパ腫に対するCHOP大量化学療法の非推奨</strong>: 低悪性度小細胞性リンパ腫に対して多剤併用CHOPを行うことは毒性が強く生存期間を改善しないため非推奨。クロラムブシル＋プレドニゾロンが標準第一選択（MST 2〜3年以上）。
+                </div>
+<h3>6. 予後</h3>
+<p>クロラムブシル＋プレドニゾロン併用による寛解率は85〜90%以上、MSTは700〜900日以上と良好。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1sAlghh18ZPt0J-MXF_sG3LInm67ORA0c/view?usp=drivesdk" target="_blank">クロラムブシル.docx</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-cytology-scoring">
+<h2>
+<span>細胞診（FNA）悪性度判定スコアリング基準</span>
+<span class="badge-category">9.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>体表腫瘤、リンパ節、腹腔内臓器に対する穿刺吸引細胞診（FNA）において、炎症性・良性過形成・悪性腫瘍を迅速に鑑別する評価基準。</p>
+<h3>2. 病態生理</h3>
+<p>細胞異型性基準（Anisonucleosis, Anisocytosis, 多核、核小体異常、マクロファージ貪食像）の出現頻度に基づき悪性度を定量化する。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<div class="imaging-grid">
+<div class="imaging-card">
+<div class="imaging-card-header"><span class="badge-modality mod-cyto">顕微鏡細胞診</span> 悪性判定スコア</div>
+<p>細胞配列（上皮性＝クラスターシート状、間葉性＝個別散在紡錘形、円形細胞＝孤立円形）。N/C比上昇、クロマチン粗荒化、多核・核分裂像、大型異型核小体。</p>
+</div>
+</div>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・22〜25G針での愛護的FNA・スプレッド・ライトギムザ染色。<br/>・細胞数、N/C比、核小体スコアによる鑑別ランキング作成。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見・病理診断基準】</strong><br/>
+                    1. <strong>重度化膿性炎症下での異型上皮細胞の悪性誤判定の回避</strong>: 激しい細菌性炎症・潰瘍下では反応性過形成上皮細胞が著明な核大小不同・大型核小体を呈し癌腫と酷似する。炎症細胞優位下での単独悪性断定は避け、消炎後の再検または組織生検（Biopsy）を行う。
+                </div>
+<h3>6. 予後</h3>
+<p>系統的スコアリングにより細胞診の正診率は85%以上に達する。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1JfXN3aCLeKX9V5FZHUcbIlpP4N4HA04H/view?usp=drivesdk" target="_blank">細胞診　評価表.xlsx</a></li>
+</ul>
+</article>
+</section>
+<section id="sec-cat-tools">
+<article class="article-card" id="art-fluid-dehydration">
+<h2>
+<span>脱水評価（血管内・間質・細胞内FWD）と輸液計算基準</span>
+<span class="badge-category">10.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>体液コンパートメント（血管内、間質、細胞内）ごとの脱水・循環血液量減少を病態生理学的に評価し、科学的な輸液量を算定するツール。</p>
+<h3>2. 病態生理</h3>
+<p>脱水の3段階計算（蘇生量、補充量、維持量）と自由水欠乏量（FWD）の計算式を標準化。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<table>
+<tr><th>脱水段階</th><th>計算式</th><th>投与速度・時間</th><th>臨床目標・備考</th></tr>
+<tr><td><strong>蘇生量 (mL)</strong></td><td>犬: 15 × BW<br/>猫: 5 × BW</td><td>15分で投与</td><td>血圧・CRT・脈圧の再評価、必要時反復</td></tr>
+<tr><td><strong>補充量 (mL)</strong></td><td>BW × 脱水率(%) × 1000</td><td>12〜24時間で投与</td><td>ツルゴール低下・眼球陥没の補正</td></tr>
+<tr><td><strong>維持量 (mL/day)</strong></td><td>30 × BW ＋ 70</td><td>24時間持続</td><td>成犬成猫基準。若齢犬は3倍、若齢猫は2.5倍</td></tr>
+<tr><td><strong>細胞内FWD (mL)</strong></td><td>{(実測Na / 正常Na) - 1} × 0.6 × BW × 1000</td><td>24〜48時間かけて緩徐投与</td><td>高Na血症性脱水時の自由水補充量</td></tr>
+</table>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>等張晶質液（乳酸リンゲル/酢酸リンゲル）をベースに、電解質・血糖モニタリングを行いながら適宜調整。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>高ナトリウム血症性脱水に対する急速補正の禁止（脳浮腫リスク）</strong>: 高Na血症（細胞内脱水）を低張液で急速補正（&gt; 0.5 mEq/L/hr）すると、浸透圧較差により脳細胞内へ水が急流入し致死性脳浮腫・痙攣を招く。FWD補正は最低24〜48時間以上かけて緩徐に行う。
+                </div>
+<h3>6. 予後</h3>
+<p>科学的輸液計算により過剰輸液（Fluid overload）と過少補正を防止。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1RWbxHn5WjYxAUU_0CB1j2Ywj7D633T9b/view?usp=drivesdk" target="_blank">脱水の指標.xlsx</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1BbJIxljtWzDNG_UK_sx-cLUT_CAl8EGo/view?usp=drivesdk" target="_blank">維持輸液療法.xlsx</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-cri-dilution-table">
+<h2>
+<span>院内緊急薬剤・CRI微量点滴希釈早見表</span>
+<span class="badge-category">10.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>夜間救急およびICU管理における昇圧薬、強心薬、オピオイド、抗痙攣薬、電解質補正薬の生理食塩水希釈・注入速度（mL/kg/hr）マスター早見表。</p>
+<h3>2. 病態生理</h3>
+<p>正確なシリンジポンプ・輸液ポンプ設定により過誤投与をゼロにするプロトコル。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<table>
+<tr><th>薬剤名</th><th>希釈方法（生理食塩水ベース）</th><th>シリンジ注入速度</th><th>目標投与量</th><th>適応・備考</th></tr>
+<tr><td><strong>ノルアドレナリン</strong></td><td>1 mL / 100 mL</td><td>1.0 mL/kg/hr</td><td>0.2 μg/kg/min</td><td>敗血症性ショック第一選択（0.05〜0.8 μg/kg/minまで調整）</td></tr>
+<tr><td><strong>バソプレシン</strong></td><td>1 mL / 50 mL</td><td>0.15 mL/kg/hr</td><td>0.001 U/kg/min</td><td>難治性低血圧（0.001〜0.003 U/kg/min）</td></tr>
+<tr><td><strong>ドブタミン</strong></td><td>5 mL / 100 mL</td><td>0.3 mL/kg/hr</td><td>5.0 μg/kg/min</td><td>心原性収縮不全（2.5〜15 μg/kg/min）</td></tr>
+<tr><td><strong>フェンタニル</strong></td><td>5 mL / 25 mL</td><td>1.0 mL/kg/hr</td><td>10.0 μg/kg/hr</td><td>術中術後高度除痛CRI</td></tr>
+<tr><td><strong>レミフェンタニル</strong></td><td>2 mL / 50 mL</td><td>犬: 0.5 mL/kg/hr<br/>猫: 0.25 mL/kg/hr</td><td>犬: 20 μg/kg/min<br/>猫: 10 μg/kg/min</td><td>超短時間作用性TIVA・超高度鎮痛</td></tr>
+<tr><td><strong>ケタミン</strong></td><td>0.01 mL/kg × 時間 / 時間mL</td><td>1.0 mL/hr</td><td>0.5 mg/kg/hr</td><td>NMDA遮断・中枢感作抑制・重積発作</td></tr>
+<tr><td><strong>レギュラーインスリン</strong></td><td>1 U/kg / 50 mL</td><td>犬: 5.0 mL/head/hr<br/>猫: 2.5 mL/head/hr</td><td>犬: 0.1 IU/kg/hr<br/>猫: 0.05 IU/kg/hr</td><td>DKA低用量持続点滴プロトコル</td></tr>
+<tr><td><strong>リン酸K (K2PO4)</strong></td><td>3 mL / 50 mL</td><td>1.0 mL/kg/hr</td><td>0.03 mmol/kg/hr</td><td>DKA低リン血症補正（最大 0.12 mmol/kg/hr）</td></tr>
+<tr><td><strong>KCl添加 (生食500mL)</strong></td><td>K &lt; 2.5: 15 mL / 500 mL<br/>2.5〜3.0: 10 mL / 500 mL<br/>3.1〜3.5: 5 mL / 500 mL</td><td>輸液速度に依存</td><td>60 mEq/L<br/>40 mEq/L<br/>20 mEq/L</td><td><strong>最大投与速度 0.5 mEq/kg/hr を絶対超過しないこと</strong></td></tr>
+</table>
+<h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>全シリンジに調剤日時、濃度、患者名、速度を明記し二重チェックを実施。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見・安全管理基準】</strong><br/>
+                    1. <strong>カリウム（KCl）急速静注の絶対禁止（致死毒性）</strong>: カリウム投与速度が「0.5 mEq/kg/hr」を超えると致死性心室細動・心停止を引き起こすため、ボーラス急速静注は絶対禁忌。必ず輸液に混和しCRIで投与する。
+                </div>
+<h3>6. 予後</h3>
+<p>標準化された希釈表により夜間救急時の投薬エラーが激減。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1bd2gTSvCSqYXeZCjv43DhCVZkDITCkCG/view?usp=drivesdk" target="_blank">薬剤希釈一覧表.xlsx</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-bloodgas-compensation">
+<h2>
+<span>血液ガス・酸塩基平衡異常の代償予測計算式＆パニック値</span>
+<span class="badge-category">10.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>血液ガス分析（pH, PCO2, HCO3-, BE, PaO2, 乳酸）から原発性酸塩基平衡異常と代償性変化を鑑別し、混合性障害を正確に診断するツール。</p>
+<h3>2. 病態生理</h3>
+<p>ヘンダーソン・ハッセルバルヒの式に基づく代償予測範囲とパニック値一覧。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<table>
+<tr><th>原発性病態</th><th>一次変化</th><th>代償反応</th><th>予測計算式（代償範囲）</th></tr>
+<tr><td><strong>代謝性アシドーシス</strong></td><td>HCO3- 低下</td><td>呼吸性過換気（PCO2低下）</td><td>予測 PCO2 = 正常値 − (正常HCO3- − 実測HCO3-) × 0.7</td></tr>
+<tr><td><strong>代謝性アルカローシス</strong></td><td>HCO3- 上昇</td><td>呼吸性低換気（PCO2上昇）</td><td>予測 PCO2 = 正常値 ＋ (実測HCO3- − 正常HCO3-) × 0.7</td></tr>
+<tr><td><strong>呼吸性アシドーシス (急性)</strong></td><td>PCO2 上昇</td><td>腎性重炭酸保持（HCO3-上昇）</td><td>予測 HCO3- = 正常値 ＋ (実測PCO2 − 正常PCO2) × 0.15</td></tr>
+<tr><td><strong>呼吸性アシドーシス (慢性)</strong></td><td>PCO2 上昇</td><td>腎性重炭酸保持（HCO3-上昇）</td><td>予測 HCO3- = 正常値 ＋ (実測PCO2 − 正常PCO2) × 0.35</td></tr>
+<tr><td><strong>呼吸性アルカローシス (急性)</strong></td><td>PCO2 低下</td><td>腎性重炭酸排泄（HCO3-低下）</td><td>予測 HCO3- = 正常値 − (正常PCO2 − 実測PCO2) × 0.25</td></tr>
+<tr><td><strong>呼吸性アルカローシス (慢性)</strong></td><td>PCO2 低下</td><td>腎性重炭酸排泄（HCO3-低下）</td><td>予測 HCO3- = 正常値 − (正常PCO2 − 実測PCO2) × 0.55</td></tr>
+</table>
+<br/>
+<strong>🚨 救急パニック値基準</strong>: pH &lt; 7.20 または &gt; 7.60、PaO2 &lt; 60 mmHg、PaCO2 &gt; 60 mmHg、HCO3- &lt; 12〜15 mmol/L、BE &lt; -10 mmol/L、乳酸 &gt; 2.0 mmol/L（重度ショック &gt; 4.0〜6.0 mmol/L）。
+                
+
+                    <h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>酸塩基平衡異常の根本原因（低灌流、換気不全、腎不全、中毒、嘔吐等）に対する病態特異的治療。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>代謝性アシドーシスに対するルーチンの炭酸水素ナトリウム（メイロン）投与の否定</strong>: 組織低灌流（乳酸アシドーシス）やDKAに対する重炭酸投与は、Paradoxical intracellular acidosis（細胞内アシドーシス悪化）、低Ca血症、高Na血症、組織酸素解離障害（ボーア効果阻害）を招くため否定。輸液蘇生と原疾患治療を最優先し、pH &lt; 7.00〜7.10の極期に限定して使用する。
+                </div>
+<h3>6. 予後</h3>
+<p>代償予測式の活用により単一性障害と混合性障害（二重・三重障害）を正確に識別可能。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/1BS_G3MWz1cS0M2g_hwPPP_2Rk6I0dZT5/view?usp=drivesdk" target="_blank">酸塩基平衡異常.xlsx</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/12Co0A6K6ht05ZB8RlI7xr_gLZ2hSkWjU/view?usp=drivesdk" target="_blank">血液検査ガス 正常値.xlsx</a></li>
+</ul>
+</article>
+<article class="article-card" id="art-chocolate-calc">
+<h2>
+<span>チョコレート中毒の製品別メチルキサンチン毒性計算</span>
+<span class="badge-category">10.</span>
+</h2>
+<h3>1. 概要・定義</h3>
+<p>テオブロミンおよびカフェイン（メチルキサンチン誘導体）の摂取による心血管・中枢神経毒性。製品ごとの含有量から摂取量を算定し催吐・吸着処置の適応を判定する。</p>
+<h3>2. 病態生理</h3>
+<p>アデノシン受容体拮抗およびホスホジエステラーゼ（PDE）阻害により細胞内cAMPが上昇し、過剰な交感神経刺激、心筋不整脈、痙攣、膵炎を招く。</p>
+<h3>3. 診断に役立つ画像・視覚的所見（マルチモダリティ）</h3>
+<table>
+<tr><th>チョコレート製品の種類</th><th>テオブロミン含有量 (mg/g)</th><th>カフェイン含有量 (mg/g)</th><th>危険性の目安</th></tr>
+<tr><td><strong>製菓用無糖チョコレート (Baking)</strong></td><td>13.00 mg/g</td><td>0.71 mg/g</td><td><strong>最極度危険（少量で致死量）</strong></td></tr>
+<tr><td><strong>乾燥ココア粉末 (Dry cocoa)</strong></td><td>26.00 mg/g</td><td>2.47 mg/g</td><td><strong>最高濃度（スプーン1杯で重症）</strong></td></tr>
+<tr><td><strong>高カカオチョコ (70〜85%)</strong></td><td>8.00 mg/g</td><td>1.20 mg/g</td><td><strong>極めて危険</strong></td></tr>
+<tr><td><strong>ダークチョコ (60〜69%)</strong></td><td>6.03 mg/g</td><td>0.78 mg/g</td><td><strong>高度危険</strong></td></tr>
+<tr><td><strong>セミスイートチョコチップ</strong></td><td>4.87 mg/g</td><td>0.78 mg/g</td><td>中等度〜高度危険</td></tr>
+<tr><td><strong>ミルクチョコレート</strong></td><td>2.05 mg/g</td><td>0.20 mg/g</td><td>中等度危険（板チョコ1枚で小型犬発症）</td></tr>
+<tr><td><strong>ホワイトチョコレート</strong></td><td>0.01 mg/g</td><td>0.06 mg/g</td><td>中毒リスク極小（脂肪分による膵炎に注意）</td></tr>
+</table>
+<br/>
+<strong>中毒量判定基準（メチルキサンチン総量 mg/kg）</strong>:<br/>
+                ・<strong>&gt; 20 mg/kg</strong>: 軽度症状（多飲多尿、嘔吐、下痢、落ち着きのなさ）<br/>
+                ・<strong>40〜50 mg/kg</strong>: 重度症状（頻脈、心室期外収縮、高血圧、呼吸促迫）<br/>
+                ・<strong>&gt; 60 mg/kg</strong>: 痙攣発作、昏睡、心室性不整脈、致死的
+                
+
+                    <h3>4. 治療・管理（麻酔管理・特記事項）</h3>
+<p>・<strong>催吐処置</strong>: 摂取後2〜4時間以内であればロピニロール点眼薬（クレボル）またはアポモルヒネで催吐。<br/>・<strong>活性炭投与</strong>: 1〜2 g/kg PO（腸肝循環を遮断するため4〜6時間毎反復）。<br/>・<strong>支持療法</strong>: 利尿促進輸液、頻脈に対するプロプラノロール/エスモロール、痙攣に対するミダゾラム/レベチラセタム。</p>
+<h3>5. 最新知見による改訂・否定された旧知見</h3>
+<div class="revised-box">
+<strong>⚠️【最新知見による改訂・否定された旧知見】</strong><br/>
+                    1. <strong>食塩水投与による自宅催吐の絶対禁止（禁忌）</strong>: 飼い主に自宅で食塩水を飲ませるよう指示することは、重度高Na血症による死亡事故を引き起こすため絶対に避ける。<br/>
+                    2. <strong>テオブロミンの長い半減期（17.5時間）と腸肝循環への配慮</strong>: 1回の催吐・活性炭で安心せず、重症例では48〜72時間後まで膵炎発症や不整脈のモニタリングを継続する。
+                </div>
+<h3>6. 予後</h3>
+<p>早期除染により中毒死リスクをほぼ100%回避可能。</p>
+<h3>7. 情報ソース</h3>
+<ul class="source-list">
+<li>Google Drive: <a href="https://drive.google.com/file/d/18jY7ItYPTx7P6HCjvnnCnDCK6q7PNXFF/view?usp=drivesdk" target="_blank">チョコレート中毒.xlsx</a></li>
+<li>Google Drive: <a href="https://drive.google.com/file/d/1XxlqZw_BKwifa31Svir0-RK6ELUAsUQZ/view?usp=drivesdk" target="_blank">救急ブートキャンプ12誤食中毒.pdf</a></li>
+</ul>
+</article>
+</section>
+</div>
+</main>
+</div>
+<!-- 🩺 Tab 2: Case Diagnostic Assistant View -->
+<div class="app-view" id="case-assistant-view">
+<div class="case-container">
+<div class="card-panel">
+<h3 style="color:#0369a1; font-size:1.25rem; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+<span>🩺</span> 症例情報入力 ＆ 論文準拠AI診断・鑑別支援
+            </h3>
+<p style="font-size:0.85rem; color:#64748b; margin-bottom:18px;">
+                シグナルメント、身体所見、血液検査値、画像所見（または画像そのもの）を入力すると、2024〜2026年の最新学術論文・国際コンセンサスガイドラインに基づき、鑑別疾患・追加推奨検査・救急治療プロトコルを提案します。
+            </p>
+<div style="margin-bottom:16px; display:flex; gap:10px;">
+<button class="btn btn-primary btn-sm" id="btn-mode-structured" onclick="toggleInputMode('structured')">📋 項目別詳細入力</button>
+<button class="btn btn-secondary btn-sm" id="btn-mode-free" onclick="toggleInputMode('free')">📝 カルテ・テキスト貼り付け</button>
+</div>
+<!-- Structured Input Mode -->
+<div id="input-structured-mode">
+<div class="form-row">
+<div class="form-group">
+<label>動物種 *</label>
+<select class="form-control" id="case-species">
+<option value="犬">犬 (Canine)</option>
+<option value="猫">猫 (Feline)</option>
+<option value="ウサギ">ウサギ (Rabbit)</option>
+<option value="ハムスター">ハムスター (Hamster)</option>
+<option value="モルモット">モルモット (Guinea Pig)</option>
+<option value="その他">その他 (Other)</option>
+</select>
+</div>
+<div class="form-group">
+<label>年齢・性別 *</label>
+<input class="form-control" id="case-age-sex" placeholder="例: 12歳 去勢雄 (チワワ)" type="text"/>
+</div>
+<div class="form-group">
+<label>体重 (kg)</label>
+<input class="form-control" id="case-bw" placeholder="例: 3.2" step="0.01" type="number"/>
+</div>
+</div>
+<div class="form-row">
+<div class="form-group" style="grid-column: span 2;">
+<label>既往歴・現在内服中の薬剤</label>
+<input class="form-control" id="case-history" placeholder="例: MMVD Stage B2 (ピモベンダン内服中)、胆泥症" type="text"/>
+</div>
+<div class="form-group">
+<label>主訴・発症時期・経過 *</label>
+<input class="form-control" id="case-chief-complaint" placeholder="例: 今朝から開口呼吸、間欠的嘔吐と虚脱" type="text"/>
+</div>
+</div>
+<div class="form-group" style="margin-bottom:14px;">
+<label>身体検査所見 (バイタルサイン等)</label>
+<textarea class="form-control" id="case-vitals" placeholder="例: T: 37.2℃, HR: 190 bpm, RR: 60/min (浅速呼吸), BP: 82/50 (MAP 60 mmHg), 可視粘膜蒼白, CRT &gt; 2s, 意識傾眠, 腹部緊満・疼痛(+), 心雑音 Levine 3/6"></textarea>
+</div>
+<div class="form-group" style="margin-bottom:14px;">
+<label>血液検査・血液ガス・生化学データ</label>
+<textarea class="form-control" id="case-blood-data" placeholder="例: HCT: 28%, WBC: 24,000/μL, PLT: 65,000/μL, BUN: 58, Cre: 2.1, ALT: 350, TBIL: 1.2, pH: 7.24, PCO2: 30, HCO3: 13.5, Lac: 5.2 mmol/L, Glu: 68 mg/dL, Na: 140, K: 3.2, PT: 18.5s, APTT: 120s"></textarea>
+</div>
+<div class="form-group" style="margin-bottom:14px;">
+<label>画像検査所見 (X線、超音波/POCUS、CT/MRI、心電図)</label>
+<textarea class="form-control" id="case-imaging-data" placeholder="例: 肺エコー: 多発B-line (Rocket sign) ＋ 右中葉Consolidation。腹部エコー: 胆嚢壁二重壁浮腫 (Halo sign) ＋ 少量腹水。心エコー: LA/Ao 1.3, IVSd 4.2mm。ECG: 洞性頻脈"></textarea>
+</div>
+</div>
+<!-- Free Text Mode -->
+<div id="input-free-mode" style="display:none;">
+<div class="form-group" style="margin-bottom:14px;">
+<label>カルテ文章・症例メモ全文ペースト</label>
+<textarea class="form-control" id="case-free-text" placeholder="電子カルテのテキストや症例サマリーをそのままここに貼り付けてください..." style="min-height:220px;"></textarea>
+</div>
+</div>
+<!-- Image Upload Area -->
+<div class="image-upload-area" onclick="document.getElementById('case-img-input').click()">
+<div style="font-size:1.8rem; margin-bottom:4px;">📷</div>
+<div style="font-weight:600; color:#0369a1; font-size:0.9rem;">臨床画像を追加（X線、超音波、血液検査表、心電図など）</div>
+<div style="font-size:0.75rem; color:#64748b; margin-top:2px;">クリックして画像を選択、またはドラッグ＆ドロップ（複数枚可）</div>
+<input accept="image/*" id="case-img-input" multiple="" onchange="handleImageSelect(event)" style="display:none;" type="file"/>
+<div class="preview-thumbs" id="preview-thumbs"></div>
+</div>
+<div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px;">
+<button class="btn btn-secondary" onclick="clearCaseForm()">🗑️ 入力をクリア</button>
+<button class="btn btn-primary" onclick="runAiCaseConsultation()" style="font-size:0.95rem; padding:10px 24px;">
+<span>🚀</span> 論文準拠 AI診断・鑑別提案を実行
+                </button>
+</div>
+</div>
+<!-- AI Loading Spinner -->
+<div class="ai-loading" id="ai-loading">
+<div class="spinner"></div>
+<div style="font-weight:600; color:#0369a1;">獣医専門医AIが症例データを解析中...</div>
+<div style="font-size:0.8rem; color:#64748b; margin-top:4px;">最新学術論文（2024-2026年）および国際ガイドラインと照合しています</div>
+</div>
+<!-- AI Result Container -->
+<div class="ai-result-panel" id="ai-result-panel" style="display:none;">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+<h3><span>📋</span> 症例AI診断・鑑別・治療提案レポート</h3>
+<button class="btn btn-secondary btn-sm" onclick="copyAiResult()">📄 レポートをコピー</button>
+</div>
+<div id="ai-result-content" style="line-height:1.7; font-size:0.9rem; color:#1e293b;"></div>
+</div>
+</div>
+</div>
+<!-- 📊 Tab 3: Emergency Calculator View -->
+<div class="app-view" id="calc-view">
+<div class="case-container">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:2px solid var(--border); padding-bottom:12px;">
+<div>
+<h3 style="color:#0f172a; font-size:1.4rem; font-weight:800; display:flex; align-items:center; gap:8px;">
+<span>📊</span> 救急・ICU 臨床計算機ツール群 (全11種完全装備)
+                </h3>
+<p style="font-size:0.8rem; color:#64748b; margin-top:2px;">
+                    手計算によるミスを防ぎ、血液ガス、酸素化、ショック、中毒、尿量、輸血、CRI微量点滴、抗がん剤用量を瞬時に算出します。
+                </p>
+</div>
+</div>
+<div class="calc-grid">
+<!-- 1. Blood Gas Compensation -->
+<div class="calc-card">
+<h4>🩸 1. 血液ガス 酸塩基平衡・代償予測</h4>
+<div class="form-row">
+<div class="form-group">
+<label>pH</label>
+<input class="form-control" id="bg-ph" placeholder="7.35" step="0.01" type="number"/>
+</div>
+<div class="form-group">
+<label>PCO2 (mmHg)</label>
+<input class="form-control" id="bg-pco2" placeholder="40" step="0.1" type="number"/>
+</div>
+<div class="form-group">
+<label>HCO3- (mmol/L)</label>
+<input class="form-control" id="bg-hco3" placeholder="22" step="0.1" type="number"/>
+</div>
+</div>
+<button class="btn btn-primary btn-sm" onclick="calcBloodGas()">判定・代償予測を計算</button>
+<div class="calc-result" id="bg-result" style="display:none;"></div>
+</div>
+<!-- 2. Oxygenation: P/F ratio, A-aDO2, ROX Index -->
+<div class="calc-card">
+<h4>🫁 2. 酸素化評価 (P/F比・A-aDO2・ROX指数)</h4>
+<div class="form-row">
+<div class="form-group">
+<label>PaO2 (mmHg)</label>
+<input class="form-control" id="ox-pao2" placeholder="80" step="0.1" type="number"/>
+</div>
+<div class="form-group">
+<label>FiO2 (0.21〜1.0)</label>
+<input class="form-control" id="ox-fio2" placeholder="0.40" step="0.01" type="number"/>
+</div>
+<div class="form-group">
+<label>PaCO2 (mmHg)</label>
+<input class="form-control" id="ox-paco2" placeholder="40" step="0.1" type="number"/>
+</div>
+</div>
+<div class="form-row">
+<div class="form-group">
+<label>SpO2 (%)</label>
+<input class="form-control" id="ox-spo2" placeholder="95" type="number"/>
+</div>
+<div class="form-group">
+<label>呼吸数 (/min)</label>
+<input class="form-control" id="ox-rr" placeholder="36" type="number"/>
+</div>
+</div>
+<button class="btn btn-primary btn-sm" onclick="calcOxygenation()">P/F比・A-aDO2・ROXを計算</button>
+<div class="calc-result" id="ox-result" style="display:none;"></div>
+</div>
+<!-- 3. Shock Index & Modified Shock Index -->
+<div class="calc-card">
+<h4>⚡ 3. ショックインデックス (SI / MSI)</h4>
+<div class="form-row">
+<div class="form-group">
+<label>心拍数 (HR bpm)</label>
+<input class="form-control" id="si-hr" placeholder="180" type="number"/>
+</div>
+<div class="form-group">
+<label>収縮期血圧 (SAP mmHg)</label>
+<input class="form-control" id="si-sap" placeholder="90" type="number"/>
+</div>
+<div class="form-group">
+<label>平均動脈圧 (MAP mmHg)</label>
+<input class="form-control" id="si-map" placeholder="60" type="number"/>
+</div>
+</div>
+<button class="btn btn-primary btn-sm" onclick="calcShockIndex()">ショックリスク判定</button>
+<div class="calc-result" id="si-result" style="display:none;"></div>
+</div>
+<!-- 4. SIRS Criteria -->
+<div class="calc-card">
+<h4>🔥 4. 犬・猫 SIRS 判定クライテリア</h4>
+<div class="form-row">
+<div class="form-group">
+<label>動物種</label>
+<select class="form-control" id="sirs-species">
+<option value="dog">犬 (2項目以上でSIRS)</option>
+<option value="cat">猫 (3項目以上でSIRS)</option>
+</select>
+</div>
+<div class="form-group">
+<label>体温 (℃)</label>
+<input class="form-control" id="sirs-temp" placeholder="38.5" step="0.1" type="number"/>
+</div>
+<div class="form-group">
+<label>心拍数 (bpm)</label>
+<input class="form-control" id="sirs-hr" placeholder="130" type="number"/>
+</div>
+</div>
+<div class="form-row">
+<div class="form-group">
+<label>呼吸数 (/min)</label>
+<input class="form-control" id="sirs-rr" placeholder="30" type="number"/>
+</div>
+<div class="form-group">
+<label>白血球数 WBC (/μL)</label>
+<input class="form-control" id="sirs-wbc" placeholder="14000" type="number"/>
+</div>
+</div>
+<button class="btn btn-primary btn-sm" onclick="calcSirs()">SIRSスコア判定</button>
+<div class="calc-result" id="sirs-result" style="display:none;"></div>
+</div>
+<!-- 5. Chocolate Toxicity Calculator -->
+<div class="calc-card">
+<h4>🍫 5. チョコレート中毒・毒性計算</h4>
+<div class="form-row">
+<div class="form-group">
+<label>体重 (kg)</label>
+<input class="form-control" id="choc-bw" placeholder="5.0" step="0.1" type="number"/>
+</div>
+<div class="form-group">
+<label>チョコの種類</label>
+<select class="form-control" id="choc-type">
+<option value="26.0">乾燥ココア粉末 (26.0 mg/g)</option>
+<option value="13.0">製菓用無糖チョコ (13.0 mg/g)</option>
+<option value="8.0">高カカオ 70-85% (8.0 mg/g)</option>
+<option value="6.0">ダーク 60-69% (6.0 mg/g)</option>
+<option value="4.9">セミスイートチョコ (4.9 mg/g)</option>
+<option selected="" value="2.05">ミルクチョコレート (2.05 mg/g)</option>
+<option value="0.01">ホワイトチョコレート (0.01 mg/g)</option>
+</select>
+</div>
+<div class="form-group">
+<label>摂取量 (g)</label>
+<input class="form-control" id="choc-amount" placeholder="50" step="1" type="number"/>
+</div>
+</div>
+<button class="btn btn-primary btn-sm" onclick="calcChocolate()">中毒リスク・催吐適応を計算</button>
+<div class="calc-result" id="choc-result" style="display:none;"></div>
+</div>
+<!-- 6. Urine Output & Post-Obstructive Diuresis (POD) -->
+<div class="calc-card">
+<h4>🚽 6. 時間尿量 (UOP) ＆ 閉塞後利尿 (POD) 計算</h4>
+<div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:6px; padding:10px 12px; font-size:0.775rem; color:#0369a1; margin-bottom:12px; line-height:1.5;">
+<strong>📖 使い方・臨床判定基準:</strong><br/>
+            ・体重と、採尿バッグ等で計測した「時間(hr)」と「尿量(mL)」を入力して計算します。<br/>
+            ・<strong>無尿 (&lt; 0.2 mL/kg/hr)</strong>: 閉塞または重度AKI。過剰輸液は肺水腫リスクのため厳禁！<br/>
+            ・<strong>乏尿 (0.2〜1.0 mL/kg/hr)</strong>: 腎灌流低下またはAKI。輸液反応性を評価。<br/>
+            ・<strong>正常 (1.0〜2.0 mL/kg/hr)</strong>: 安定した腎機能。<br/>
+            ・<strong>閉塞後利尿 POD (&gt; 2.0 mL/kg/hr)</strong>: 尿閉解除後の大量多尿。前時間尿量と同量を等張晶質液＋KClで1時間毎に等量置換して脱水・低K血症を防止します。
+        </div>
+<div class="form-row">
+<div class="form-group">
+<label>体重 (kg) *</label>
+<input class="form-control" id="uop-bw" placeholder="例: 4.0" step="0.1" type="number"/>
+</div>
+<div class="form-group">
+<label>測定経過時間 (時間 hr) *</label>
+<input class="form-control" id="uop-hours" placeholder="例: 4 (1〜24時間)" step="0.5" type="number"/>
+</div>
+<div class="form-group">
+<label>この間の採尿量 (mL) *</label>
+<input class="form-control" id="uop-vol" placeholder="例: 48" step="1" type="number"/>
+</div>
+</div>
+<button class="btn btn-primary btn-sm" onclick="calcUop()">時間尿量・POD輸液置換速度を計算</button>
+<div class="calc-result" id="uop-result" style="display:none;"></div>
+</div>
+<!-- 7. Dehydration, FWD & Maintenance Fluid -->
+<div class="calc-card">
+<h4>💧 7. 脱水・自由水欠乏量 (FWD) ＆ 輸液プラン</h4>
+<div class="form-row">
+<div class="form-group">
+<label>体重 (kg)</label>
+<input class="form-control" id="fl-bw" placeholder="5.0" step="0.1" type="number"/>
+</div>
+<div class="form-group">
+<label>脱水率 (%)</label>
+<input class="form-control" id="fl-dehyd" placeholder="7" step="1" type="number"/>
+</div>
+<div class="form-group">
+<label>実測Na (mEq/L)</label>
+<input class="form-control" id="fl-na" placeholder="155" step="1" type="number"/>
+</div>
+</div>
+<button class="btn btn-primary btn-sm" onclick="calcFluid()">輸液プランを計算</button>
+<div class="calc-result" id="fl-result" style="display:none;"></div>
+</div>
+<!-- 8. Anion Gap & Albumin Corrected AG -->
+<div class="calc-card">
+<h4>🧪 8. アニオンギャップ (AG) ＆ Alb補正AG</h4>
+<div class="form-row">
+<div class="form-group">
+<label>Na (mEq/L)</label>
+<input class="form-control" id="ag-na" placeholder="145" step="1" type="number"/>
+</div>
+<div class="form-group">
+<label>K (mEq/L)</label>
+<input class="form-control" id="ag-k" placeholder="4.2" step="0.1" type="number"/>
+</div>
+<div class="form-group">
+<label>Cl (mEq/L)</label>
+<input class="form-control" id="ag-cl" placeholder="110" step="1" type="number"/>
+</div>
+</div>
+<div class="form-row">
+<div class="form-group">
+<label>HCO3- (mEq/L)</label>
+<input class="form-control" id="ag-hco3" placeholder="14" step="0.1" type="number"/>
+</div>
+<div class="form-group">
+<label>Albumin (g/dL)</label>
+<input class="form-control" id="ag-alb" placeholder="2.0" step="0.1" type="number"/>
+</div>
+</div>
+<button class="btn btn-primary btn-sm" onclick="calcAnionGap()">AGおよび補正AGを計算</button>
+<div class="calc-result" id="ag-result" style="display:none;"></div>
+</div>
+<!-- 9. BSA & Chemotherapy Dose Calculator -->
+<div class="calc-card">
+<h4>🐕 9. 体表面積 (BSA m²) ＆ 抗がん剤用量</h4>
+<div class="form-row">
+<div class="form-group">
+<label>動物種</label>
+<select class="form-control" id="bsa-species">
+<option value="dog">犬 (k=10.1)</option>
+<option value="cat">猫 (k=10.0)</option>
+</select>
+</div>
+<div class="form-group">
+<label>体重 (kg)</label>
+<input class="form-control" id="bsa-bw" placeholder="10.0" step="0.1" type="number"/>
+</div>
+<div class="form-group">
+<label>抗がん剤</label>
+<select class="form-control" id="bsa-drug">
+<option value="dox">ドキソルビシン (30 mg/m²)</option>
+<option value="chlor">クロラムブシル (2〜4 mg/m²)</option>
+<option value="carb">カルボプラチン (300 mg/m²)</option>
+</select>
+</div>
+</div>
+<button class="btn btn-primary btn-sm" onclick="calcBSA()">BSA・投与総量を計算</button>
+<div class="calc-result" id="bsa-result" style="display:none;"></div>
+</div>
+<!-- 10. Blood Transfusion Volume Calculator -->
+<div class="calc-card">
+<h4>🩸 10. 輸血必要量 (全血 / pRBC / FFP)</h4>
+<div class="form-row">
+<div class="form-group">
+<label>動物種</label>
+<select class="form-control" id="tf-species">
+<option value="90">犬 (循環血液量 90 mL/kg)</option>
+<option value="60">猫 (循環血液量 60 mL/kg)</option>
+</select>
+</div>
+<div class="form-group">
+<label>体重 (kg)</label>
+<input class="form-control" id="tf-bw" placeholder="8.0" step="0.1" type="number"/>
+</div>
+<div class="form-group">
+<label>現在Ht (%)</label>
+<input class="form-control" id="tf-cur-ht" placeholder="14" step="1" type="number"/>
+</div>
+</div>
+<div class="form-row">
+<div class="form-group">
+<label>目標Ht (%)</label>
+<input class="form-control" id="tf-target-ht" placeholder="25" step="1" type="number"/>
+</div>
+<div class="form-group">
+<label>ドナー血Ht (%)</label>
+<input class="form-control" id="tf-donor-ht" placeholder="40" step="1" type="number"/>
+</div>
+</div>
+<button class="btn btn-primary btn-sm" onclick="calcTransfusion()">必要輸血量を計算</button>
+<div class="calc-result" id="tf-result" style="display:none;"></div>
+</div>
+<!-- 11. CRI Rate & Syringe Preparation Calculator -->
+<div class="calc-card">
+<h4>💉 11. CRI 微量持続点滴 シリンジ調剤計算</h4>
+<div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:6px; padding:10px 12px; font-size:0.775rem; color:#0369a1; margin-bottom:12px; line-height:1.5;">
+<strong>📖 使い方:</strong> 体重と薬剤を選択し、投与単位（<strong>μg/kg/min</strong> または <strong>mg/kg/hr</strong> 等）を選んで数値を入力すると、50mLシリンジ作成時の「原液必要量(mL)」「生食メスアップ量(mL)」「ポンプ設定速度(mL/hr)」を即座に自動算出します。
+        </div>
+<div class="form-row">
+<div class="form-group">
+<label>体重 (kg) *</label>
+<input class="form-control" id="cri-bw" placeholder="例: 5.0" step="0.1" type="number"/>
+</div>
+<div class="form-group">
+<label>薬剤選択 *</label>
+<select class="form-control" id="cri-drug" onchange="updateCriDefaults()" style="font-weight:600;">
+<option value="furo">フロセミド (20mg/2mL: 10mg/mL)</option>
+<option value="mid">ミダゾラム (10mg/2mL: 5mg/mL)</option>
+<option selected="" value="norad">ノルアドレナリン (1mg/mL)</option>
+<option value="dob">ドブタミン (50mg/mL)</option>
+<option value="dop">ドパミン (50mg/mL)</option>
+<option value="fent">フェンタニル (0.05mg/mL)</option>
+<option value="ket">ケタミン (50mg/mL)</option>
+<option value="vaso">バソプレシン (20U/mL)</option>
+</select>
+</div>
+</div>
+<div class="form-row">
+<div class="form-group">
+<label>目標投与量 *</label>
+<input class="form-control" id="cri-dose" step="0.001" type="number" value="0.2"/>
+</div>
+<div class="form-group">
+<label>投与単位 (選択可能) *</label>
+<select class="form-control" id="cri-unit-select" style="font-weight:600; color:#0369a1; background:#f0f9ff;">
+<option value="ug_kg_min">μg/kg/min</option>
+<option value="mg_kg_hr">mg/kg/hr</option>
+<option value="ug_kg_hr">μg/kg/hr</option>
+<option value="U_kg_min">U/kg/min (バソプレシン用)</option>
+<option value="U_kg_hr">U/kg/hr</option>
+</select>
+</div>
+</div>
+<div class="form-row">
+<div class="form-group">
+<label>シリンジ容量 (mL)</label>
+<input class="form-control" id="cri-syr-vol" type="number" value="50"/>
+</div>
+<div class="form-group">
+<label>ポンプ注入速度 (mL/hr)</label>
+<input class="form-control" id="cri-rate" step="0.1" type="number" value="1.0"/>
+</div>
+</div>
+<button class="btn btn-primary btn-sm" onclick="calcCri()">調剤レシピ (原液量・生食量) を計算</button>
+<div class="calc-result" id="cri-result" style="display:none;"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ⚙️ API Key Settings Modal -->
+<div id="api-modal" onclick="if(event.target===this)closeApiModal()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:100; align-items:center; justify-content:center;">
+<div style="background:white; border-radius:12px; width:92%; max-width:520px; padding:26px 28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);">
+<h3 style="font-size:1.2rem; font-weight:700; color:#0f172a; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+<span>⚙️</span> Gemini API Key ＆ モデル詳細設定
+        </h3>
+<p style="font-size:0.8rem; color:#64748b; line-height:1.6; margin-bottom:14px;">
+            Google AI Studio (<a href="https://aistudio.google.com/" style="color:#0284c7; text-decoration:underline;" target="_blank">aistudio.google.com</a>) の API キーを入力してください。
+        </p>
+<div class="form-group" style="margin-bottom:12px;">
+<label style="font-size:0.825rem; font-weight:600; color:#334155;">Gemini API Key *</label>
+<input class="form-control" id="gemini-api-key-input" placeholder="AIzaSy..." style="padding:9px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.875rem; width:100%;" type="password"/>
+</div>
+<div class="form-group" style="margin-bottom:14px;">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+<label style="font-size:0.825rem; font-weight:600; color:#334155;">使用モデル指定</label>
+<button class="btn btn-secondary btn-sm" onclick="testApiAndPopulateModels()" style="padding:3px 8px; font-size:0.75rem;" type="button">🧪 利用可能モデルをテスト取得</button>
+</div>
+<select class="form-control" id="gemini-model-select" style="padding:9px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.875rem; width:100%; background:#f8fafc; font-weight:500;">
+<option value="auto">🌟 自動選択 (利用可能モデルから最上位を自動判定)</option>
+<option value="gemini-3.1-pro-preview">💎 Gemini 3.1 Pro (Preview) (最高峰・複雑推論)</option>
+<option value="gemini-1.5-pro">💎 Gemini 1.5 Pro (公式安定版 Pro)</option>
+<option value="gemini-1.5-pro-latest">💎 Gemini 1.5 Pro Latest</option>
+<option value="gemini-2.5-pro">💎 Gemini 2.5 Pro</option>
+<option value="gemini-3.6-flash">⚡ Gemini 3.6 Flash (主力最新・高速マルチモーダル)</option>
+<option value="gemini-2.5-flash">⚡ Gemini 2.5 Flash</option>
+<option value="gemini-1.5-flash">⚡ Gemini 1.5 Flash</option>
+</select>
+<div id="api-test-status" style="font-size:0.75rem; color:#0369a1; margin-top:4px;"></div>
+</div>
+<div style="display:flex; justify-content:flex-end; gap:10px;">
+<button class="btn btn-secondary" onclick="closeApiModal()" style="padding:8px 16px;">キャンセル</button>
+<button class="btn btn-primary" onclick="saveApiKey()" style="padding:8px 20px;">設定を保存する</button>
+</div>
+</div>
+</div>
+<!-- Logic Script -->
+
+
+<script>
+        // ==========================================
+        // 1. Navigation & App Views
+        // ==========================================
+        function switchAppTab(viewId, btnElement) {
+            document.querySelectorAll('.app-view').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.top-tab-btn').forEach(el => el.classList.remove('active'));
+            
+            const targetView = document.getElementById(viewId);
+            if (targetView) targetView.classList.add('active');
+            if (btnElement) btnElement.classList.add('active');
+            closeMobileSidebar();
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (sidebar) sidebar.classList.toggle('open');
+            if (overlay) overlay.classList.toggle('open');
+        }
+        function closeMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (sidebar) sidebar.classList.remove('open');
+            if (overlay) overlay.classList.remove('open');
+        }
+
+        function toggleCategory(catId) {
+            const el = document.getElementById(catId);
+            if (el) el.style.display = (el.style.display === "none") ? "block" : "none";
+        }
+
+        function filterArticles() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const articles = document.querySelectorAll('.article-card');
+            const navLinks = document.querySelectorAll('.nav-items li a');
+
+            articles.forEach(article => {
+                const text = article.innerText.toLowerCase();
+                article.style.display = text.includes(query) ? "block" : "none";
+            });
+
+            navLinks.forEach(link => {
+                const text = link.innerText.toLowerCase();
+                link.parentElement.style.display = (query === "" || text.includes(query)) ? "block" : "none";
+            });
+        }
+
+        const contentArea = document.getElementById('content');
+        if (contentArea) {
+            const articles = document.querySelectorAll('.article-card');
+            const navLinks = document.querySelectorAll('.nav-items a');
+
+            contentArea.addEventListener('scroll', () => {
+                let current = '';
+                articles.forEach(article => {
+                    if (contentArea.scrollTop >= article.offsetTop - 140) {
+                        current = article.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === '#' + current) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    closeMobileSidebar();
+                });
+            });
+        }
+
+        function toggleInputMode(mode) {
+            if (mode === 'structured') {
+                document.getElementById('input-structured-mode').style.display = 'block';
+                document.getElementById('input-free-mode').style.display = 'none';
+                document.getElementById('btn-mode-structured').className = 'btn btn-primary btn-sm';
+                document.getElementById('btn-mode-free').className = 'btn btn-secondary btn-sm';
+            } else {
+                document.getElementById('input-structured-mode').style.display = 'none';
+                document.getElementById('input-free-mode').style.display = 'block';
+                document.getElementById('btn-mode-structured').className = 'btn btn-secondary btn-sm';
+                document.getElementById('btn-mode-free').className = 'btn btn-primary btn-sm';
+            }
+        }
+
+        // ==========================================
+        // 2. Image Upload
+        // ==========================================
+        let uploadedImages = [];
+
+        function handleImageSelect(event) {
+            const files = event.target.files;
+            if (!files || files.length === 0) return;
+
+            Array.from(files).forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const dataUrl = e.target.result;
+                    const base64 = dataUrl.split(',')[1];
+                    const mimeType = file.type;
+                    uploadedImages.push({ dataUrl, base64, mimeType, name: file.name });
+                    renderThumbs();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderThumbs() {
+            const container = document.getElementById('preview-thumbs');
+            if (!container) return;
+            container.innerHTML = '';
+            uploadedImages.forEach((img, idx) => {
+                const wrap = document.createElement('div');
+                wrap.className = 'thumb-wrapper';
+                wrap.innerHTML = `
+                    <img src="${img.dataUrl}" alt="Thumb">
+                    <button class="thumb-remove" onclick="removeImage(${idx})">×</button>
+                `;
+                container.appendChild(wrap);
+            });
+        }
+
+        function removeImage(idx) {
+            uploadedImages.splice(idx, 1);
+            renderThumbs();
+        }
+
+        function clearCaseForm() {
+            document.getElementById('case-age-sex').value = '';
+            document.getElementById('case-bw').value = '';
+            document.getElementById('case-history').value = '';
+            document.getElementById('case-chief-complaint').value = '';
+            document.getElementById('case-vitals').value = '';
+            document.getElementById('case-blood-data').value = '';
+            document.getElementById('case-imaging-data').value = '';
+            document.getElementById('case-free-text').value = '';
+            uploadedImages = [];
+            renderThumbs();
+            document.getElementById('ai-result-panel').style.display = 'none';
+        }
+
+        // ==========================================
+        // 3. API Modal & Diagnostics
+        // ==========================================
+        function openApiModal() {
+            try {
+                const key = localStorage.getItem('gemini_api_key') || '';
+                const model = localStorage.getItem('gemini_selected_model') || 'auto';
+                const keyInput = document.getElementById('gemini-api-key-input');
+                const modelSelect = document.getElementById('gemini-model-select');
+                if (keyInput) keyInput.value = key;
+                if (modelSelect) modelSelect.value = model;
+                const modal = document.getElementById('api-modal');
+                if (modal) modal.style.display = 'flex';
+            } catch (e) {
+                console.error('Error opening API modal:', e);
+            }
+        }
+        function closeApiModal() {
+            const modal = document.getElementById('api-modal');
+            if (modal) modal.style.display = 'none';
+        }
+        function saveApiKey() {
+            try {
+                const keyInput = document.getElementById('gemini-api-key-input');
+                const modelSelect = document.getElementById('gemini-model-select');
+                const key = keyInput ? keyInput.value.trim() : '';
+                const model = modelSelect ? modelSelect.value : 'auto';
+                localStorage.setItem('gemini_api_key', key);
+                localStorage.setItem('gemini_selected_model', model);
+                closeApiModal();
+                alert(`API設定を保存しました。\n選択モデル: ${model}`);
+            } catch (e) {
+                console.error('Error saving API settings:', e);
+            }
+        }
+
+        async function testApiAndPopulateModels() {
+            const key = document.getElementById('gemini-api-key-input').value.trim();
+            const statusDiv = document.getElementById('api-test-status');
+            if (!key) {
+                alert('APIキーを入力してください。');
+                return;
+            }
+            statusDiv.innerHTML = '<span style="color:#0284c7;">⏳ Googleサーバーと通信テスト中...</span>';
+
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
+                const data = await res.json();
+                if (data.models) {
+                    const usable = data.models
+                        .filter(m => m.supportedGenerationMethods && m.supportedGenerationMethods.includes('generateContent'))
+                        .map(m => m.name.replace(/^models\//, ''));
+                    
+                    const select = document.getElementById('gemini-model-select');
+                    select.innerHTML = '<option value="auto">🌟 自動選択 (利用可能モデルから最上位を自動判定)</option>';
+                    usable.forEach(m => {
+                        const opt = document.createElement('option');
+                        opt.value = m;
+                        let badge = ' ⚡';
+                        if (m.includes('pro')) badge = ' 💎 (Proモデル)';
+                        else if (m.includes('3.')) badge = ' 🚀 (Gemini 3系)';
+                        opt.innerText = m + badge;
+                        select.appendChild(opt);
+                    });
+                    statusDiv.innerHTML = `<span style="color:#059669; font-weight:700;">✅ 接続成功！利用可能な ${usable.length} 個のモデル（Pro・Flash）を取得しました。</span>`;
+                } else if (data.error) {
+                    statusDiv.innerHTML = `<span style="color:#dc2626; font-weight:700;">❌ APIエラー: ${data.error.message} (Code: ${data.error.code})</span>`;
+                }
+            } catch (e) {
+                statusDiv.innerHTML = `<span style="color:#dc2626; font-weight:700;">❌ 通信エラー: ${e.message}</span>`;
+            }
+        }
+
+        // ==========================================
+        // 4. Robust AI Case Consultation Engine
+        // ==========================================
+        async function runAiCaseConsultation() {
+            const apiKey = localStorage.getItem('gemini_api_key');
+            if (!apiKey) {
+                alert('Gemini API Keyが設定されていません。右上の「⚙️ API設定」からキーを入力してください。');
+                openApiModal();
+                return;
+            }
+
+            const selectedModel = localStorage.getItem('gemini_selected_model') || 'auto';
+
+            let casePromptText = "";
+            const isStructured = document.getElementById('input-structured-mode').style.display !== 'none';
+
+            if (isStructured) {
+                const species = document.getElementById('case-species').value;
+                const ageSex = document.getElementById('case-age-sex').value;
+                const bw = document.getElementById('case-bw').value;
+                const history = document.getElementById('case-history').value;
+                const cc = document.getElementById('case-chief-complaint').value;
+                const vitals = document.getElementById('case-vitals').value;
+                const blood = document.getElementById('case-blood-data').value;
+                const imaging = document.getElementById('case-imaging-data').value;
+
+                if (!ageSex && !cc) {
+                    alert('シグナルメント（年齢・性別）または主訴を入力してください。');
+                    return;
+                }
+
+                casePromptText = `【患者シグナルメント】: ${species}, ${ageSex}, 体重: ${bw} kg\n` +
+                                 `【既往歴・内服薬】: ${history || '特になし'}\n` +
+                                 `【主訴・経過】: ${cc}\n` +
+                                 `【身体検査・バイタル所見】: ${vitals || '未記載'}\n` +
+                                 `【血液検査・血液ガス・生化学データ】: ${blood || '未記載'}\n` +
+                                 `【画像検査所見 (X線/US/CT/MRI/ECG)】: ${imaging || '未記載'}`;
+            } else {
+                const freeText = document.getElementById('case-free-text').value.trim();
+                if (!freeText) {
+                    alert('カルテ文章を入力してください。');
+                    return;
+                }
+                casePromptText = freeText;
+            }
+
+            const systemInstructionText = `【重要指示】すべての回答・レポートは、必ず流暢で専門的な「日本語」で出力してください。英語のみの回答は厳禁です（学術論文タイトルや薬剤名等の英語併記は可）。
+
+あなたは獣医療の専門医（麻酔科、エキゾチックアニマル領域、救急集中治療科）レベルのAI診断支援システムです。
+提示された症例データ（シグナルメント、身体所見、検査数値、添付画像）を厳密に分析し、2024年〜2026年の最新学術論文・国際コンセンサスガイドラインに基づいた以下の構造化レポートを【日本語】で出力してください。
+
+【出力フォーマット】:
+## 1. 🚨 トリアージ判定・緊急度および病態生理サマリー
+(患者の重症度、ショック分類、緊急介入の要否を簡潔に要約)
+
+## 2. 🎯 鑑別診断リスト (Differential Diagnosis: DDx)
+(最も可能性の高い順に3〜5疾患。各疾患の根拠となる所見を明記)
+
+## 3. 🔬 追加で行うべき推奨検査
+(確定診断および除外診断のために優先して実施すべき検査とその理由)
+
+## 4. 💊 初期治療・救急集中管理プロトコル
+(具体的薬剤名、正確な投与量[mg/kg, μg/kg/min]、輸液速度、麻酔管理・エキゾチック特記事項)
+
+## 5. ⚠️ 最新知見による改訂・否定された旧知見 (やってはいけない禁忌・非推奨事項)
+(例: CPR高用量エピネフリン否定、急性膵炎長期NPO否定、猫尿道閉塞プラゾシン非推奨、食塩催吐禁止、猫ATE血栓溶解否定など、過去の慣行で否定された事項)
+
+## 6. 📚 根拠となる最新学術論文・ガイドライン
+(2024〜2026年の最新論文タイトル、ジャーナル名、年、PubMed/DOI情報および日本語要約)`;
+
+            const parts = [
+                { text: casePromptText }
+            ];
+
+            uploadedImages.forEach(img => {
+                parts.push({
+                    inline_data: {
+                        mime_type: img.mimeType,
+                        data: img.base64
+                    }
+                });
+            });
+
+            // Model determination
+            let candidateList = [];
+            const isManual = selectedModel && selectedModel !== 'auto';
+
+            if (isManual) {
+                // If user selected a specific model, try it first and directly
+                candidateList.push(selectedModel);
+                if (selectedModel.includes('3.1-pro')) {
+                    candidateList.push('gemini-3.1-pro-preview', 'gemini-3.1-pro');
+                } else if (selectedModel.includes('1.5-pro')) {
+                    candidateList.push('gemini-1.5-pro', 'gemini-1.5-pro-latest', 'gemini-1.5-pro-002');
+                } else if (selectedModel.includes('2.5-pro')) {
+                    candidateList.push('gemini-2.5-pro', 'gemini-2.5-pro-preview');
+                }
+            } else {
+                // Auto Mode: Try from latest Pro -> Flash
+                candidateList = [
+                    'gemini-3.1-pro-preview', 'gemini-1.5-pro', 'gemini-1.5-pro-latest',
+                    'gemini-2.5-pro', 'gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-1.5-flash'
+                ];
+            }
+
+            const loading = document.getElementById('ai-loading');
+            const resultPanel = document.getElementById('ai-result-panel');
+            const resultContent = document.getElementById('ai-result-content');
+
+            loading.style.display = 'block';
+            resultPanel.style.display = 'none';
+
+            let lastGoogleError = '';
+            let successfulResult = null;
+
+            for (const model of candidateList) {
+                const cleanModel = model.replace(/^models\//, '');
+                console.log(`Sending diagnostic request to model: ${cleanModel}...`);
+
+                const requestPayload = {
+                    contents: [{ parts }],
+                    system_instruction: {
+                        parts: [{ text: systemInstructionText }]
+                    }
+                };
+
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModel}:generateContent?key=${apiKey}`;
+
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(requestPayload)
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok && data.candidates && data.candidates[0].content && data.candidates[0].content.parts) {
+                        const textPart = data.candidates[0].content.parts.find(p => p.text);
+                        if (textPart) {
+                            successfulResult = {
+                                text: textPart.text,
+                                modelUsed: cleanModel
+                            };
+                            break; // Successfully got result!
+                        }
+                    } else if (data.error) {
+                        lastGoogleError = `[${cleanModel}] ${data.error.message} (Status: ${data.error.status || data.error.code})`;
+                        console.warn('Google API error:', lastGoogleError);
+                    }
+                } catch (err) {
+                    lastGoogleError = `[${cleanModel}] 通信例外: ${err.message}`;
+                    console.warn(lastGoogleError);
+                }
+            }
+
+            loading.style.display = 'none';
+
+            if (successfulResult) {
+                const headerBadge = `<div style="background:#e0f2fe; color:#0369a1; padding:6px 14px; border-radius:6px; font-size:0.8rem; font-weight:700; margin-bottom:14px; display:inline-block; border:1px solid #bae6fd;">🤖 診断生成モデル: ${successfulResult.modelUsed} (2024-2026年 最新論文準拠)</div>`;
+                resultContent.innerHTML = headerBadge + marked.parse(successfulResult.text);
+                resultPanel.style.display = 'block';
+                resultPanel.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                let errorAdvice = `AI診断の実行中にエラーが発生しました。\n\n【Googleサーバーからの詳細エラー】:\n${lastGoogleError}\n\n`;
+                if (isManual && selectedModel.includes('pro')) {
+                    errorAdvice += `💡 原因と対処法:\nGoogle AI Studioの無料枠では、Proモデル（特に3.1 Proや1.5 Pro）の1分あたりのトークン上限（Quota）またはアクセス権限が制限されている場合があります。\n「⚙️ API設定」で「Gemini 3.6 Flash」または「自動選択」をお試しいただくか、Google AI Studio (aistudio.google.com) で従量課金設定をご確認ください。`;
+                }
+                alert(errorAdvice);
+            }
+        }
+
+        function copyAiResult() {
+            const text = document.getElementById('ai-result-content').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('レポートをクリップボードにコピーしました。カルテ等に貼り付けてご利用いただけます。');
+            });
+        }
+
+        // ==========================================
+        // 5. Emergency & ICU Calculators Logic
+        // ==========================================
+        function calcBloodGas() {
+            const ph = parseFloat(document.getElementById('bg-ph').value);
+            const pco2 = parseFloat(document.getElementById('bg-pco2').value);
+            const hco3 = parseFloat(document.getElementById('bg-hco3').value);
+            const res = document.getElementById('bg-result');
+
+            if (isNaN(ph) || isNaN(pco2) || isNaN(hco3)) {
+                alert('数値を入力してください。');
+                return;
+            }
+
+            let diagnosis = "";
+            let expected = "";
+
+            if (ph < 7.35) {
+                if (hco3 < 20 && pco2 <= 40) {
+                    diagnosis = "原発性 代謝性アシドーシス";
+                    const predPCO2 = 40 - (22 - hco3) * 0.7;
+                    expected = `予測代償 PCO2: 約 ${predPCO2.toFixed(1)} mmHg (実測: ${pco2})`;
+                } else if (pco2 > 44) {
+                    diagnosis = "原発性 呼吸性アシドーシス";
+                    const predHCO3 = 22 + (pco2 - 40) * 0.15;
+                    expected = `予測代償 HCO3- (急性期): 約 ${predHCO3.toFixed(1)} mmol/L (実測: ${hco3})`;
+                }
+            } else if (ph > 7.45) {
+                if (hco3 > 24) {
+                    diagnosis = "原発性 代謝性アルカローシス";
+                    const predPCO2 = 40 + (hco3 - 22) * 0.7;
+                    expected = `予測代償 PCO2: 約 ${predPCO2.toFixed(1)} mmHg (実測: ${pco2})`;
+                } else if (pco2 < 36) {
+                    diagnosis = "原発性 呼吸性アルカローシス";
+                    const predHCO3 = 22 - (40 - pco2) * 0.25;
+                    expected = `予測代償 HCO3- (急性期): 約 ${predHCO3.toFixed(1)} mmol/L (実測: ${hco3})`;
+                }
+            } else {
+                diagnosis = "正常または完全代償性・混合性障害";
+            }
+
+            res.style.display = 'block';
+            res.innerHTML = `<strong>判定: ${diagnosis}</strong><br>${expected}`;
+        }
+
+        function calcOxygenation() {
+            const pao2 = parseFloat(document.getElementById('ox-pao2').value);
+            const fio2 = parseFloat(document.getElementById('ox-fio2').value);
+            const paco2 = parseFloat(document.getElementById('ox-paco2').value);
+            const spo2 = parseFloat(document.getElementById('ox-spo2').value);
+            const rr = parseFloat(document.getElementById('ox-rr').value);
+            const res = document.getElementById('ox-result');
+
+            if (isNaN(pao2) || isNaN(fio2)) {
+                alert('PaO2とFiO2を入力してください。');
+                return;
+            }
+
+            const pf = pao2 / fio2;
+            let pfText = "";
+            if (pf > 300) pfText = "✅ 正常酸素化 (P/F > 300)";
+            else if (pf > 200) pfText = "⚠️ 軽度ARDS / 低酸素血症 (200 < P/F ≦ 300)";
+            else if (pf > 100) pfText = "🚨 中等度ARDS (100 < P/F ≦ 200)";
+            else pfText = "🚨 重度ARDS (P/F ≦ 100)";
+
+            let aado2Text = "";
+            if (!isNaN(paco2)) {
+                const PAO2 = (760 - 47) * fio2 - (paco2 / 0.8);
+                const aado2 = PAO2 - pao2;
+                aado2Text = `<br><strong>A-aDO2 (肺胞気動脈血分圧較差)</strong>: ${aado2.toFixed(1)} mmHg (${aado2 > 20 ? '⚠️ シャント/拡散障害/V/Q不均等' : '正常範囲 5〜15'})`;
+            }
+
+            let roxText = "";
+            if (!isNaN(spo2) && !isNaN(rr) && rr > 0) {
+                const rox = (spo2 / (fio2 * 100)) / rr * 100;
+                roxText = `<br><strong>ROX指数 (HFNC評価)</strong>: ${rox.toFixed(2)} (${rox >= 4.88 ? '✅ HFNC継続成功予測 (ROX ≧ 4.88)' : '🚨 人工呼吸器移行検討警告 (ROX < 3.85)'})`;
+            }
+
+            res.style.display = 'block';
+            res.innerHTML = `<strong>P/F比 (PaO2/FiO2)</strong>: ${pf.toFixed(1)} mmHg<br>${pfText}${aado2Text}${roxText}`;
+        }
+
+        function calcShockIndex() {
+            const hr = parseFloat(document.getElementById('si-hr').value);
+            const sap = parseFloat(document.getElementById('si-sap').value);
+            const map = parseFloat(document.getElementById('si-map').value);
+            const res = document.getElementById('si-result');
+
+            if (isNaN(hr) || isNaN(sap)) {
+                alert('HRとSAPを入力してください。');
+                return;
+            }
+
+            const si = hr / sap;
+            let msiText = "";
+            if (!isNaN(map) && map > 0) {
+                const msi = hr / map;
+                msiText = `<br>修正ショックインデックス (MSI = HR/MAP): ${msi.toFixed(2)} (${msi > 2.2 ? '⚠️ 重度ショック疑い' : '正常範囲'})`;
+            }
+
+            let alertText = si > 1.0 ? '🚨 ショックインデックス高値 (SI > 1.0：潜在性ショック・循環不全)' : '✅ 正常範囲 (SI < 0.9)';
+            res.style.display = 'block';
+            res.innerHTML = `<strong>ショックインデックス (SI = HR/SAP): ${si.toFixed(2)}</strong><br>${alertText}${msiText}`;
+        }
+
+        function calcSirs() {
+            const sp = document.getElementById('sirs-species').value;
+            const temp = parseFloat(document.getElementById('sirs-temp').value);
+            const hr = parseFloat(document.getElementById('sirs-hr').value);
+            const rr = parseFloat(document.getElementById('sirs-rr').value);
+            const wbc = parseFloat(document.getElementById('sirs-wbc').value);
+            const res = document.getElementById('sirs-result');
+
+            let count = 0;
+            let details = [];
+
+            if (sp === 'dog') {
+                if (temp < 37.8 || temp > 39.4) { count++; details.push('体温異常'); }
+                if (hr > 140) { count++; details.push('頻脈 (>140)'); }
+                if (rr > 30) { count++; details.push('頻呼吸 (>30)'); }
+                if (wbc < 5000 || wbc > 19000) { count++; details.push('WBC異常 (<5000 or >19000)'); }
+                
+                const isSirs = count >= 2;
+                res.style.display = 'block';
+                res.innerHTML = `<strong>${isSirs ? '🚨 SIRS 陽性' : '✅ SIRS 陰性'} (該当: ${count}/4 項目)</strong><br>該当項目: ${details.join(', ') || 'なし'}`;
+            } else {
+                if (temp < 37.8 || temp > 39.4) { count++; details.push('体温異常'); }
+                if (hr < 140 || hr > 225) { count++; details.push('HR異常 (<140 or >225)'); }
+                if (rr > 40) { count++; details.push('頻呼吸 (>40)'); }
+                if (wbc < 5000 || wbc > 19000) { count++; details.push('WBC異常'); }
+
+                const isSirs = count >= 3;
+                res.style.display = 'block';
+                res.innerHTML = `<strong>${isSirs ? '🚨 SIRS 陽性' : '✅ SIRS 陰性'} (該当: ${count}/4 項目)</strong><br>該当項目: ${details.join(', ') || 'なし'}`;
+            }
+        }
+
+        function calcChocolate() {
+            const bw = parseFloat(document.getElementById('choc-bw').value);
+            const contentPerG = parseFloat(document.getElementById('choc-type').value);
+            const amount = parseFloat(document.getElementById('choc-amount').value);
+            const res = document.getElementById('choc-result');
+
+            if (isNaN(bw) || isNaN(amount)) {
+                alert('体重と摂取量を入力してください。');
+                return;
+            }
+
+            const totalMg = amount * contentPerG;
+            const doseMgKg = totalMg / bw;
+
+            let severity = "";
+            let action = "";
+
+            if (doseMgKg < 20) {
+                severity = "✅ 軽微・非中毒域 (症状発現リスク極小)";
+                action = "自宅で状態観察可能（脂肪分による軽度下痢・膵炎に注意）。";
+            } else if (doseMgKg < 40) {
+                severity = "⚠️ 軽度中毒域 (多飲多尿、嘔吐、下痢、興奮)";
+                action = "摂取後2〜4時間以内であれば催吐処置（ロピニロール等）＋活性炭投与を推奨。";
+            } else if (doseMgKg < 60) {
+                severity = "🚨 重度中毒域 (頻脈、心室期外収縮、高血圧、呼吸速迫)";
+                action = "緊急催吐処置 ＋ 活性炭反復 ＋ 心電図監視・輸液療法 ＋ 抗不整脈薬準備。";
+            } else {
+                severity = "🚨 致死性中毒域 (痙攣発作、致死的不整脈、昏睡、死亡リスク)";
+                action = "緊急ICU入院。催吐/胃洗浄 ＋ 活性炭 ＋ 抗痙攣薬CRI ＋ 積極的輸液利尿。";
+            }
+
+            res.style.display = 'block';
+            res.innerHTML = `<strong>摂取メチルキサンチン量</strong>: ${doseMgKg.toFixed(1)} mg/kg (総量: ${totalMg.toFixed(0)} mg)<br><strong>判定</strong>: ${severity}<br><strong>推奨処置</strong>: ${action}`;
+        }
+
+        function calcUop() {
+            const bw = parseFloat(document.getElementById('uop-bw').value);
+            const hrs = parseFloat(document.getElementById('uop-hours').value);
+            const vol = parseFloat(document.getElementById('uop-vol').value);
+            const res = document.getElementById('uop-result');
+
+            if (isNaN(bw) || isNaN(hrs) || isNaN(vol) || hrs <= 0) {
+                alert('数値を入力してください。');
+                return;
+            }
+
+            const uop = vol / (bw * hrs);
+            let status = "";
+            let podPlan = "";
+
+            if (uop < 0.2) {
+                status = "🚨 無尿 (Anuria: < 0.2 mL/kg/hr) ── 閉塞または重度AKI。過剰輸液禁止！透析検討。";
+            } else if (uop < 1.0) {
+                status = "⚠️ 乏尿 (Oliguria: 0.2〜1.0 mL/kg/hr) ── 腎灌流低下またはAKI。輸液反応性評価。";
+            } else if (uop <= 2.0) {
+                status = "✅ 正常尿量 (Normal: 1.0〜2.0 mL/kg/hr)";
+            } else {
+                status = "🌊 多尿 / 閉塞後利尿 (POD: > 2.0 mL/kg/hr)";
+                const replaceHourly = vol / hrs;
+                podPlan = `<br><strong>推奨POD置換輸液速度</strong>: 約 <strong>${replaceHourly.toFixed(0)} mL/hr</strong> (前時間尿量と同量を等張晶質液＋KClで1時間毎に等量補充)`;
+            }
+
+            res.style.display = 'block';
+            res.innerHTML = `<strong>時間尿量 (UOP)</strong>: <strong>${uop.toFixed(2)} mL/kg/hr</strong><br><strong>状態</strong>: ${status}${podPlan}`;
+        }
+
+        function calcFluid() {
+            const bw = parseFloat(document.getElementById('fl-bw').value);
+            const dehyd = parseFloat(document.getElementById('fl-dehyd').value);
+            const na = parseFloat(document.getElementById('fl-na').value);
+            const res = document.getElementById('fl-result');
+
+            if (isNaN(bw)) {
+                alert('体重を入力してください。');
+                return;
+            }
+
+            const maint = 30 * bw + 70;
+            let text = `<strong>維持輸液量</strong>: ${maint.toFixed(0)} mL/day (${(maint/24).toFixed(1)} mL/hr)`;
+
+            if (!isNaN(dehyd) && dehyd > 0) {
+                const deficit = bw * (dehyd / 100) * 1000;
+                text += `<br><strong>脱水補充量 (${dehyd}%)</strong>: ${deficit.toFixed(0)} mL (12〜24時間で補正)`;
+            }
+
+            if (!isNaN(na) && na > 150) {
+                const fwd = ((na / 145) - 1) * 0.6 * bw * 1000;
+                text += `<br><strong>自由水欠乏量 (FWD)</strong>: 約 ${fwd.toFixed(0)} mL (24〜48時間以上かけて緩徐補正)`;
+            }
+
+            res.style.display = 'block';
+            res.innerHTML = text;
+        }
+
+        function calcAnionGap() {
+            const na = parseFloat(document.getElementById('ag-na').value);
+            const k = parseFloat(document.getElementById('ag-k').value);
+            const cl = parseFloat(document.getElementById('ag-cl').value);
+            const hco3 = parseFloat(document.getElementById('ag-hco3').value);
+            const alb = parseFloat(document.getElementById('ag-alb').value);
+            const res = document.getElementById('ag-result');
+
+            if (isNaN(na) || isNaN(cl) || isNaN(hco3)) {
+                alert('Na, Cl, HCO3- を入力してください。');
+                return;
+            }
+
+            const kVal = isNaN(k) ? 0 : k;
+            const ag = (na + kVal) - (cl + hco3);
+            let corrText = "";
+
+            if (!isNaN(alb) && alb > 0) {
+                const corrAg = ag + 2.5 * (3.5 - alb);
+                corrText = `<br><strong>アルブミン補正AG</strong>: <strong>${corrAg.toFixed(1)} mEq/L</strong> (低AlbによるAG偽低値を補正)`;
+            }
+
+            let interp = ag > 25 ? '🚨 高アニオンギャップ代謝性アシドーシス (DKA、乳酸、尿毒症、エチレングリコール等の毒物)' : '✅ 正常範囲 (12〜20 mEq/L)';
+
+            res.style.display = 'block';
+            res.innerHTML = `<strong>アニオンギャップ (AG)</strong>: <strong>${ag.toFixed(1)} mEq/L</strong><br>${interp}${corrText}`;
+        }
+
+        function calcBSA() {
+            const sp = document.getElementById('bsa-species').value;
+            const bw = parseFloat(document.getElementById('bsa-bw').value);
+            const drug = document.getElementById('bsa-drug').value;
+            const res = document.getElementById('bsa-result');
+
+            if (isNaN(bw) || bw <= 0) {
+                alert('体重を入力してください。');
+                return;
+            }
+
+            const k = sp === 'dog' ? 10.1 : 10.0;
+            const bsa = (k * Math.pow(bw, 2/3)) / 100;
+
+            let drugDoseText = "";
+            if (drug === 'dox') {
+                const doxMg = bsa * 30;
+                drugDoseText = `<br><strong>ドキソルビシン (30 mg/m²)</strong>: <strong>${doxMg.toFixed(1)} mg</strong> (生食30mL希釈 30分投与)`;
+            } else if (drug === 'chlor') {
+                const ch2 = bsa * 2;
+                const ch4 = bsa * 4;
+                drugDoseText = `<br><strong>クロラムブシル (2〜4 mg/m²)</strong>: <strong>${ch2.toFixed(2)} 〜 ${ch4.toFixed(2)} mg/day</strong>`;
+            } else if (drug === 'carb') {
+                const carbMg = bsa * 300;
+                drugDoseText = `<br><strong>カルボプラチン (300 mg/m²)</strong>: <strong>${carbMg.toFixed(0)} mg</strong>`;
+            }
+
+            res.style.display = 'block';
+            res.innerHTML = `<strong>体表面積 (BSA)</strong>: <strong>${bsa.toFixed(3)} m²</strong>${drugDoseText}`;
+        }
+
+        function calcTransfusion() {
+            const bloodVolFactor = parseFloat(document.getElementById('tf-species').value);
+            const bw = parseFloat(document.getElementById('tf-bw').value);
+            const curHt = parseFloat(document.getElementById('tf-cur-ht').value);
+            const targetHt = parseFloat(document.getElementById('tf-target-ht').value);
+            const donorHt = parseFloat(document.getElementById('tf-donor-ht').value);
+            const res = document.getElementById('tf-result');
+
+            if (isNaN(bw) || isNaN(curHt) || isNaN(targetHt) || isNaN(donorHt)) {
+                alert('数値をすべて入力してください。');
+                return;
+            }
+
+            const diff = targetHt - curHt;
+            if (diff <= 0) {
+                alert('目標Htは現在Htより高く設定してください。');
+                return;
+            }
+
+            const wholeBlood = (bloodVolFactor * bw * diff) / donorHt;
+            const prbc = (bloodVolFactor * bw * diff) / (donorHt * 1.6);
+            const ffpMin = bw * 10;
+            const ffpMax = bw * 20;
+
+            res.style.display = 'block';
+            res.innerHTML = `<strong>全血 (Whole Blood) 必要量</strong>: 約 <strong>${wholeBlood.toFixed(0)} mL</strong><br><strong>赤血球濃厚液 (pRBC) 必要量</strong>: 約 <strong>${prbc.toFixed(0)} mL</strong><br><strong>新鮮凍結血漿 (FFP 凝固補正)</strong>: 約 <strong>${ffpMin.toFixed(0)} 〜 ${ffpMax.toFixed(0)} mL</strong>`;
+        }
+
+        // Update CRI default dose & units
+        function updateCriDefaults() {
+            const drug = document.getElementById('cri-drug').value;
+            const doseInput = document.getElementById('cri-dose');
+            const unitSelect = document.getElementById('cri-unit-select');
+
+            if (drug === 'furo') { 
+                doseInput.value = '0.5'; 
+                unitSelect.value = 'mg_kg_hr'; 
+            } else if (drug === 'mid') { 
+                doseInput.value = '0.2'; 
+                unitSelect.value = 'mg_kg_hr'; 
+            } else if (drug === 'norad') { 
+                doseInput.value = '0.2'; 
+                unitSelect.value = 'ug_kg_min'; 
+            } else if (drug === 'dob' || drug === 'dop') { 
+                doseInput.value = '5.0'; 
+                unitSelect.value = 'ug_kg_min'; 
+            } else if (drug === 'fent') { 
+                doseInput.value = '10.0'; 
+                unitSelect.value = 'ug_kg_hr'; 
+            } else if (drug === 'ket') { 
+                doseInput.value = '0.5'; 
+                unitSelect.value = 'mg_kg_hr'; 
+            } else if (drug === 'vaso') { 
+                doseInput.value = '0.001'; 
+                unitSelect.value = 'U_kg_min'; 
+            }
+        }
+
+        function calcCri() {
+            const bw = parseFloat(document.getElementById('cri-bw').value);
+            const drug = document.getElementById('cri-drug').value;
+            const dose = parseFloat(document.getElementById('cri-dose').value);
+            const unit = document.getElementById('cri-unit-select').value;
+            const syrVol = parseFloat(document.getElementById('cri-syr-vol').value);
+            const rate = parseFloat(document.getElementById('cri-rate').value);
+            const res = document.getElementById('cri-result');
+
+            if (isNaN(bw) || isNaN(dose) || isNaN(syrVol) || isNaN(rate) || rate <= 0) {
+                alert('数値をすべて入力してください。');
+                return;
+            }
+
+            let drugNameJp = "";
+            let drugConcMgMl = 1.0;
+            let hourlyDose = 0;
+            let unitDisplay = "";
+
+            if (drug === 'furo') {
+                drugNameJp = "フロセミド (20mg/2mL: 10mg/mL)";
+                drugConcMgMl = 10.0;
+            } else if (drug === 'mid') {
+                drugNameJp = "ミダゾラム (10mg/2mL: 5mg/mL)";
+                drugConcMgMl = 5.0;
+            } else if (drug === 'norad') {
+                drugNameJp = "ノルアドレナリン (1mg/mL)";
+                drugConcMgMl = 1.0;
+            } else if (drug === 'dob') {
+                drugNameJp = "ドブタミン (50mg/mL)";
+                drugConcMgMl = 50.0;
+            } else if (drug === 'dop') {
+                drugNameJp = "ドパミン (50mg/mL)";
+                drugConcMgMl = 50.0;
+            } else if (drug === 'fent') {
+                drugNameJp = "フェンタニル (0.05mg/mL)";
+                drugConcMgMl = 0.05;
+            } else if (drug === 'ket') {
+                drugNameJp = "ケタミン (50mg/mL)";
+                drugConcMgMl = 50.0;
+            } else if (drug === 'vaso') {
+                drugNameJp = "バソプレシン (20U/mL)";
+                drugConcMgMl = 20.0; // 20 U/mL
+            }
+
+            if (unit === 'ug_kg_min') {
+                hourlyDose = (dose * bw * 60) / 1000;
+                unitDisplay = `${dose} μg/kg/min (${hourlyDose.toFixed(3)} mg/hr)`;
+            } else if (unit === 'mg_kg_hr') {
+                hourlyDose = dose * bw;
+                unitDisplay = `${dose} mg/kg/hr (${hourlyDose.toFixed(3)} mg/hr)`;
+            } else if (unit === 'ug_kg_hr') {
+                hourlyDose = (dose * bw) / 1000;
+                unitDisplay = `${dose} μg/kg/hr (${hourlyDose.toFixed(3)} mg/hr)`;
+            } else if (unit === 'U_kg_min') {
+                hourlyDose = dose * bw * 60; // Units/hr
+                unitDisplay = `${dose} U/kg/min (${hourlyDose.toFixed(3)} U/hr)`;
+            } else if (unit === 'U_kg_hr') {
+                hourlyDose = dose * bw;
+                unitDisplay = `${dose} U/kg/hr (${hourlyDose.toFixed(3)} U/hr)`;
+            }
+
+            const totalDrugNeeded = (hourlyDose / rate) * syrVol;
+            const rawVolMl = totalDrugNeeded / drugConcMgMl;
+            const salVolMl = syrVol - rawVolMl;
+
+            if (rawVolMl > syrVol) {
+                res.style.display = 'block';
+                res.innerHTML = `<span style="color:#dc2626; font-weight:700;">⚠️ 計算警告: 必要原液量 (${rawVolMl.toFixed(1)}mL) がシリンジ容量 (${syrVol}mL) を超過しています。注入速度 (mL/hr) を上げるかシリンジ容量を変更してください。</span>`;
+                return;
+            }
+
+            res.style.display = 'block';
+            res.innerHTML = `
+                <div style="font-size:0.95rem; color:#0369a1; font-weight:700; margin-bottom:6px;">💉 ${drugNameJp} 調剤レシピ</div>
+                ・<strong>設定投与速度</strong>: <strong>${unitDisplay}</strong><br>
+                ・<strong>シリンジ作成方法 (${syrVol}mLシリンジ)</strong>:<br>
+                　① 薬剤原液: <strong>${rawVolMl.toFixed(2)} mL</strong><br>
+                　② 生理食塩水: <strong>${salVolMl.toFixed(2)} mL</strong> (合わせて${syrVol}mLにメスアップ)<br>
+                ・<strong>シリンジポンプ設定速度</strong>: <strong>${rate.toFixed(1)} mL/hr</strong>
+            `;
+        }
+
+        // ==========================================
+        // 6. PWA Service Worker Registration
+        // ==========================================
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('ServiceWorker registered:', reg.scope))
+                    .catch(err => console.log('ServiceWorker registration failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>
